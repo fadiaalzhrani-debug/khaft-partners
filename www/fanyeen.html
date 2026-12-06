@@ -813,6 +813,29 @@ a.card:active,.card:active{transform:scale(.97)}
 .ke .inv-acts{margin-top:14px}
 @media (max-width:380px){.ke-ln{grid-template-columns:52px minmax(0,1fr);gap:8px 10px}.ke-pic{width:52px;height:52px}.ke-sum{font-size:1rem}.ke-mid .ir-price{width:66px}}
 </style>
+<style>
+/* تأجيل الموعد من الفني (2026-12-06) */
+.tbtn.resched{border:0;background:#FCEBD8;color:#B4560F;flex:0 0 auto;font-size:.95rem}
+.rs-sec{font-weight:900;font-size:.98rem;margin:16px 0 8px}
+.rs-cur{background:#fff;border-radius:16px;padding:12px 14px;font-weight:800}
+.rs-days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.rs-day{flex:0 0 auto;min-width:74px;border:0;border-radius:16px;background:#fff;color:var(--text);padding:10px 8px;font-family:inherit;font-weight:800;cursor:pointer;text-align:center}
+.rs-day small{display:block;font-weight:700;color:var(--muted);margin-top:2px}
+.rs-day.on{background:var(--brown,#3A3029);color:#FFF8EF}.rs-day.on small{color:#f3e6d6}
+.rs-times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rs-t{border:0;border-radius:14px;background:#fff;color:var(--text);padding:12px 6px;font-family:inherit;font-weight:800;cursor:pointer;font-size:.92rem}
+.rs-t.on{background:var(--gold,#F5C518);color:#2b211b}
+.rs-empty{color:var(--muted);font-weight:700;padding:8px 2px}
+.rs-go{width:100%;margin-top:16px;font-size:1.05rem;padding:15px;border:0;background:var(--brown,#3A3029);color:#FFF8EF}
+.rs-go:disabled{opacity:.6}
+.rs-bar{display:flex;align-items:center;gap:10px;margin-top:14px;width:100%;border:0;border-radius:20px;background:#FCEBD8;color:#B4560F;padding:14px 16px;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer;text-align:start}
+.rs-bar span{flex:1}
+.rs-froms{display:flex;flex-wrap:wrap;gap:8px}
+.rs-row{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.rs-row b{font-weight:900}
+.rs-row .rs-old{color:var(--muted);font-weight:700;font-size:.9rem;text-decoration:line-through}
+.rs-sel{width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#FFFBF2;font-family:inherit;font-weight:800;font-size:.95rem;color:var(--text)}
+</style>
 </head>
 <body>
 
@@ -1542,7 +1565,8 @@ function srvMsg(e){
     KHAFET_TASK_OWNER_ONLY:t('eTaskOwner'), KHAFET_TASK_NOT_MY_TECH:t('eTaskTech'), KHAFET_TASK_TITLE:t('eTaskTitle'), KHAFET_TASK_DATE:t('eTaskDate'), KHAFET_TASK_REPEAT:t('eTaskRepeat'),
     KHAFET_LOYALTY_OFF:t('eLoyOff'), KHAFET_LOYALTY_PHONE:t('eLoyPhone'), KHAFET_LOYALTY_POINTS:t('eLoyPoints'), KHAFET_LOYALTY_MIN:t('eLoyMin'), KHAFET_LOYALTY_BALANCE:t('eLoyBalance'), KHAFET_LOYALTY_ORDER:t('eLoyOrder'), KHAFET_LOYALTY_DUP:t('eLoyDup'), KHAFET_LOYALTY_REASON:t('eLoyReason'),
     KHAFET_NOTE_TEXT:t('eNoteText'), KHAFET_NOTE_LIMIT:t('eNoteLimit'),
-    KHAFET_TOO_MANY:t('eTooMany'), KHAFET_ORDER_NOT_MINE:t('eOrderNotMine'), KHAFET_PHONE_CHANGE_DENIED:t('pcRestart') };
+    KHAFET_TOO_MANY:t('eTooMany'), KHAFET_ORDER_NOT_MINE:t('eOrderNotMine'), KHAFET_PHONE_CHANGE_DENIED:t('pcRestart'),
+    KHAFET_RS_STARTED:rt('started'), KHAFET_RS_TIME:rt('taken'), KHAFET_RS_SAME:rt('same'), KHAFET_RS_REASON:rt('needReason') };
   // {detail} = رقم يرسله الخادم مع الكود (الحد الأدنى أو الرصيد)
   for(const k in MAP){ if(m.indexOf(k)>=0){ const txt=String(MAP[k]||''); return txt.indexOf('{detail}')<0 ? txt : txt.replace('{detail}', ar(String((e&&e.details)||'').replace(/[^0-9]/g,'')||'0')); } }
   if(/fetch|network|Failed to fetch/i.test(m)) return lg('noconn');
@@ -1649,6 +1673,8 @@ function rowToOrder(r){
     price:+r.price||0, finalPrice:+r.final_price||0, bookedFinal:+r.booked_final||0, paidAmount:+r.paid_amount||0, amountDue:+r.amount_due||0, payStatus:r.pay_status||'unpaid', payMethod:r.pay_method||'', payRequired:!!r.pay_required,
     // إضافة فوق سعر الحجز (الخادم): pending بانتظار العميل · objected اعترض · device وافق ويدفع بالجهاز · paid وافق ودفع
     extraStatus:r.extra_status||'', extraAmount:+r.extra_amount||0, extraLines:Array.isArray(r.extra_lines)?r.extra_lines:[], extraNote:r.extra_note||'', userId:(r.user_id===undefined?undefined:r.user_id),
+    // «السعر قبل الشغل» (2026-11-07): approved وافق ولم يدفع بعد · extra_ok_via كيف وافق (wa زر واتساب / verbal حضوريًا سجّلها الفني) · source مصدر الحجز (wa يشمله عرض السعر)
+    extraOkVia:r.extra_ok_via||'', source:r.source||'',
     // عقد «ريّح بالك»: sub_id معرّف الاشتراك · sub_svc نوع الزيارة (visit / season_w / season_s / ac) · plan_cover ما غطّاه العقد من أجرة الفني (يحسبه الخادم بعد حفظ الفاتورة)
     subId:r.sub_id||null, subSvc:r.sub_svc||'', planCover:+r.plan_cover||0 };
 }
@@ -1700,6 +1726,26 @@ async function markCardPaid(id){
     if(error) throw error;
     if(!data||!data.ok){ const R={ need_ref:lg('deviceRefNeed'), too_big:lg('deviceTooBig'), forbidden:lg('notYours'), cancelled:lg('ciCancelled'), not_staff:lg('notSignedIn') }; toast(R[(data&&data.error)||'']||lg('serverErr')); return; }
     toast(lg('deviceDone')); await loadOrders();
+  }catch(e){ toast(srvMsg(e)); }
+  finally{ window._payBusy=false; }
+}
+// «السعر قبل الشغل» (فادية 2026-11-07): الطلب اللي يشمله عرض السعر (عميل تطبيق أو حجز واتساب برقم معروف) قبل الإنهاء.
+// الفاتورة المحفوظة قبل الشغل تروح للعميل عرض سعر بزرّي موافق/اعتراض، وما يبدأ العمل قبل موافقته، والفاتورة النهائية ما تزيد عن المعتمد
+function quoteable(o){ return !!(o && o.dbId && o.status!=='done' && o.status!=='cancelled' && (o.userId || o.source==='wa')); }
+// موافقة حضورية: العميل وافق بالكلام ولا ضغط الزر، الفني يسجّلها باسمه بعد مهلة قصيرة (quote_verbal_wait_min)، والعميل يوصله إشعار بزر اعتراض
+async function verbalOk(id){
+  const o=ORDERS.find(x=>x.id===id); if(!o||!o.dbId||window._payBusy) return;
+  if(!xPend(o)) return;
+  if(!confirm(lg('verbalConfirm')+' '+ar(round2(o.extraAmount))+' '+lg('cur')+'?')) return;
+  window._payBusy=true;
+  try{
+    const { data, error } = await sb.rpc('khafet_extra_verbal',{ p_order:o.dbId });
+    if(error) throw error;
+    if(!data||!data.ok){
+      const R={ wait:lg('verbalWait').replace('{n}', ar(+(data&&data.minutes)||1)), forbidden:lg('notYours'), cancelled:lg('ciCancelled'), not_staff:lg('notSignedIn'), no_extra:lg('verbalNone') };
+      toast(R[(data&&data.error)||'']||lg('serverErr')); return;
+    }
+    toast(lg('verbalDone')); await loadOrders();
   }catch(e){ toast(srvMsg(e)); }
   finally{ window._payBusy=false; }
 }
@@ -1755,6 +1801,7 @@ try{ const C=window.Capacitor; const AppP=C&&C.isNativePlatform&&C.isNativePlatf
 async function setJobStatus(id, st){
   const o=ORDERS.find(x=>x.id===id); if(!o) return;
   if(st==='done' && xPend(o)){ toast(lg('xNoDone')); render(); return; }   // الإضافة بانتظار موافقة العميل
+  if(st==='progress' && xPend(o)){ toast(lg('xNotYet')); render(); return; }   // «السعر قبل الشغل» (2026-11-07): ما يبدأ قبل موافقة العميل أو تسجيلها حضوريًا
   if(st==='done' && payDue(o)>0){ toast(o.extraStatus==='device'?lg('xUnpaid'):lg('unpaidDone')); render(); return; }   // ما ينقفل الطلب وفيه مبلغ متبقٍ
   if(st==='done' && !confirm(lg('finishAsk'))) return;   // «إنهاء» ظاهر من أول الطلب: تأكيد عشان ما ينقفل بالغلط
   o.status=st;
@@ -1867,6 +1914,153 @@ async function sendCancelReq(id){
     if(/KHAFET_CANCEL_PENDING/.test(String((e&&e.message)||''))){ o.cancelReq='pending'; closeReject(); render(); }
   }
   finally{ window._cxBusy=false; }
+}
+/* ═ تأجيل الموعد من الفني (فادية 2026-12-06): «زر يضغط عليه زي الاعتذار أو يصير له ريسكجول، والعامل يختار من الأوقات المتاحة» ═
+   الفني يختار السبب والموعد الجديد من المواعيد الفاضية (rpc khafet_staff_slots)، والخادم ينقل الموعد ويرسل للعميل واتساب اعتذار
+   بالسبب والموعد الجديد وإشعار التطبيق (rpc khafet_staff_reschedule). ومعه «ما أقدر أكمل اليوم»: كل طلبات اليوم من ساعة معيّنة دفعة وحدة.
+   السبب يُخزَّن بالعربي لأنه يوصل العميل بعد كلمة «بسبب» */
+const RS_REASONS=[
+  {ar:'ظرف طارئ', en:'An emergency', ne:'आकस्मिक कारण', hi:'आपात स्थिति', ur:'ہنگامی صورتحال'},
+  {ar:'عطل في سيارة الفني', en:'My car broke down', ne:'मेरो गाडी बिग्रियो', hi:'मेरी गाड़ी खराब हो गई', ur:'میری گاڑی خراب ہو گئی'},
+  {ar:'ظرف صحي', en:'I am sick', ne:'म बिरामी छु', hi:'मैं बीमार हूँ', ur:'میں بیمار ہوں'},
+  {ar:'تأخر وصول القطع المطلوبة', en:'The parts have not arrived', ne:'पार्ट्स आइपुगेनन्', hi:'पुर्जे अभी नहीं आए', ur:'پرزے ابھی نہیں پہنچے'},
+];
+const RS_T={
+  ar:{btn:'📅 تأجيل الموعد', title:'تأجيل الموعد', cur:'الموعد الحالي', why:'السبب (يوصل العميل)', day:'اليوم الجديد', time:'الوقت الجديد', send:'أجّل وبلّغ العميل', sendN:'أجّل {n} وبلّغ العملاء', done:'تم، العميل وصلته رسالة الاعتذار والموعد الجديد', doneN:'تم تأجيل {n} وتبليغ العملاء', needReason:'اختر السبب', needTime:'اختر الوقت الجديد', none:'ما فيه مواعيد فاضية في هالأيام', bulk:'ما أقدر أكمل اليوم', from:'ما أقدر أشتغل من الساعة', jobs:'المواعيد الجديدة (تقدر تغيّرها)', fail:'{n} ما تأجلت، جرّب لها وقت ثاني', started:'ما يتأجل: الطلب بدأ أو وصلت للعميل', taken:'هالوقت ما عاد فاضي، اختر وقت ثاني', same:'هذا نفس الموعد الحالي'},
+  en:{btn:'📅 Reschedule', title:'Reschedule', cur:'Current time', why:'Reason (the customer sees it)', day:'New day', time:'New time', send:'Reschedule & tell customer', sendN:'Reschedule {n} & tell customers', done:'Done. The customer got the apology and the new time', doneN:'{n} jobs moved, customers told', needReason:'Pick a reason', needTime:'Pick the new time', none:'No free times in these days', bulk:"Can't finish today", from:"I can't work from", jobs:'New times (you can change them)', fail:'{n} not moved, pick another time', started:'Cannot reschedule: the job started or you arrived', taken:'That time is no longer free, pick another', same:'That is the current time'},
+  ne:{btn:'📅 समय सार्नुहोस्', title:'समय सार्नुहोस्', cur:'हालको समय', why:'कारण (ग्राहकले देख्छ)', day:'नयाँ दिन', time:'नयाँ समय', send:'सार्नुहोस् र ग्राहकलाई भन्नुहोस्', sendN:'{n} सार्नुहोस् र ग्राहकलाई भन्नुहोस्', done:'भयो। ग्राहकलाई माफी र नयाँ समय पुग्यो', doneN:'{n} काम सारियो, ग्राहकलाई भनियो', needReason:'कारण छान्नुहोस्', needTime:'नयाँ समय छान्नुहोस्', none:'यी दिनमा खाली समय छैन', bulk:'आज सक्दिनँ', from:'यो समयदेखि काम गर्न सक्दिनँ', jobs:'नयाँ समय (बदल्न सकिन्छ)', fail:'{n} सारिएन, अर्को समय छान्नुहोस्', started:'सार्न मिल्दैन: काम सुरु भयो वा तपाईं पुग्नुभयो', taken:'यो समय खाली छैन, अर्को छान्नुहोस्', same:'यो हालकै समय हो'},
+  hi:{btn:'📅 समय बदलें', title:'समय बदलें', cur:'मौजूदा समय', why:'कारण (ग्राहक को दिखेगा)', day:'नया दिन', time:'नया समय', send:'बदलें और ग्राहक को बताएँ', sendN:'{n} बदलें और ग्राहकों को बताएँ', done:'हो गया। ग्राहक को माफ़ी और नया समय भेज दिया गया', doneN:'{n} काम बदले गए, ग्राहकों को बताया गया', needReason:'कारण चुनें', needTime:'नया समय चुनें', none:'इन दिनों में कोई खाली समय नहीं', bulk:'आज पूरा नहीं कर सकता', from:'इस समय से काम नहीं कर सकता', jobs:'नए समय (बदल सकते हैं)', fail:'{n} नहीं बदले, दूसरा समय चुनें', started:'नहीं बदल सकते: काम शुरू हो गया या आप पहुँच गए', taken:'यह समय अब खाली नहीं, दूसरा चुनें', same:'यह मौजूदा समय ही है'},
+  ur:{btn:'📅 وقت تبدیل کریں', title:'وقت تبدیل کریں', cur:'موجودہ وقت', why:'وجہ (گاہک کو بھیجی جائے گی)', day:'نیا دن', time:'نیا وقت', send:'تبدیل کریں اور گاہک کو بتائیں', sendN:'{n} تبدیل کریں اور گاہکوں کو بتائیں', done:'ہو گیا۔ گاہک کو معذرت اور نیا وقت بھیج دیا گیا', doneN:'{n} کام منتقل، گاہکوں کو بتا دیا گیا', needReason:'وجہ منتخب کریں', needTime:'نیا وقت منتخب کریں', none:'ان دنوں میں کوئی خالی وقت نہیں', bulk:'آج مکمل نہیں کر سکتا', from:'اس وقت سے کام نہیں کر سکتا', jobs:'نئے اوقات (تبدیل کر سکتے ہیں)', fail:'{n} منتقل نہیں ہوئے، دوسرا وقت چنیں', started:'تبدیل نہیں ہو سکتا: کام شروع ہو گیا یا آپ پہنچ گئے', taken:'یہ وقت اب خالی نہیں، دوسرا چنیں', same:'یہ موجودہ وقت ہی ہے'},
+};
+function rt(k,n){ const d=RS_T[lang]||RS_T.en; const v=d[k]||RS_T.en[k]||''; return n==null?v:v.replace('{n}',ar(n)); }
+let RS=null;   // {mode:'one'|'bulk', ids:[], reason:null, slots:{dbId:{days,aw,we}}, pick:{dbId:'d|s'}, day:null, from:null}
+function rsCan(o){ return o && o.dbId && (o.status==='new'||o.status==='confirmed') && !o.arrived && o.cancelReq!=='pending'; }
+function rsDayChip(iso){
+  const d=parseISO(iso), t0=new Date(); t0.setHours(0,0,0,0); const diff=Math.round((d-t0)/86400000);
+  const REL={ar:['اليوم','بكرة'],en:['Today','Tomorrow'],ne:['आज','भोलि'],hi:['आज','कल'],ur:['آج','کل']}[lang]||['Today','Tomorrow'];
+  return (diff===0?REL[0]:diff===1?REL[1]:WEEK[lang][d.getDay()])+'<small>'+ar(d.getDate())+' '+MON[lang][d.getMonth()]+'</small>';
+}
+function rsWin(sl,s){ return jobTime(s)+' – '+jobTime(Math.min(s+(+sl.aw||120), +sl.we||1320)); }
+function rsReasonsHTML(){ return '<div class="rj-list" id="rsList">'+RS_REASONS.map((r,i)=>`<button type="button" class="rj-opt${RS.reason===i?' on':''}" data-i="${i}" onclick="rsPickReason(this)">${esc(r[lang]||r.ar)}</button>`).join('')+'</div>'; }
+function rsPickReason(btn){ const i=+btn.dataset.i; RS.reason=(RS.reason===i)?null:i; document.querySelectorAll('#rsList .rj-opt').forEach(b=>b.classList.toggle('on', +b.dataset.i===RS.reason)); }
+function rsClose(){ RS=null; const m=document.getElementById('invModal'); if(m){ m.classList.remove('show'); m.innerHTML=''; } }
+async function rsSlots(dbId, from){
+  if(RS && RS.slots[dbId]) return RS.slots[dbId];
+  const r=await sb.rpc('khafet_staff_slots',{ p_order:dbId, p_from:from, p_days:7 });
+  if(r.error) throw r.error;
+  const v=r.data||{}; if(RS) RS.slots[dbId]=v; return v;
+}
+/* تأجيل طلب واحد */
+async function openResched(id){
+  const o=ORDERS.find(x=>x.id===id); if(!rsCan(o)) return;
+  if(!cloudReady||!sb){ toast(lg('noconn')); return; }
+  RS={mode:'one', ids:[o.dbId], reason:null, slots:{}, pick:{}, day:null};
+  rsRenderOne(o, null);
+  try{
+    const sl=await rsSlots(o.dbId, dateISO(new Date()));
+    if(!RS) return;
+    const days=(sl.days||[]).filter(d=>(d.s||[]).length);
+    const tm=new Date(); tm.setDate(tm.getDate()+1);
+    RS.day=(days.find(d=>d.d===dateISO(tm))||days[0]||{}).d||null;
+    rsRenderOne(o, sl);
+  }catch(e){ toast(srvMsg(e)); rsClose(); }
+}
+function rsRenderOne(o, sl){
+  const m=document.getElementById('invModal'); if(!m||!RS) return;
+  const days=sl?(sl.days||[]).filter(d=>(d.s||[]).length):null;
+  const day=days&&days.find(d=>d.d===RS.day);
+  const pick=RS.pick[o.dbId]||'';
+  m.innerHTML=`<div class="inv-card">
+    <div class="inv-head"><b>📅 ${rt('title')} ${esc(o.id)}</b><button type="button" onclick="rsClose()">✕</button></div>
+    <div class="rs-cur">${rt('cur')}: ${jobTime(o.startMin)} · ${jobDate(o.date)}<div style="color:var(--muted);font-weight:700;margin-top:2px">👤 ${esc(o.customer.name||'')}</div></div>
+    <div class="rs-sec">${rt('why')}</div>${rsReasonsHTML()}
+    <div class="rs-sec">${rt('day')}</div>
+    ${!days?'<div class="rs-empty">⏳</div>':!days.length?`<div class="rs-empty">${rt('none')}</div>`:`<div class="rs-days">${days.map(d=>`<button type="button" class="rs-day${d.d===RS.day?' on':''}" data-d="${d.d}" onclick="rsPickDay(this)">${rsDayChip(d.d)}</button>`).join('')}</div>`}
+    ${day?`<div class="rs-sec">${rt('time')}</div><div class="rs-times">${day.s.map(s=>{ const k=day.d+'|'+s; const cur=(day.d===o.date&&s===o.startMin); return cur?'':`<button type="button" class="rs-t${pick===k?' on':''}" data-k="${k}" onclick="rsPickTime(this)">${rsWin(sl,s)}</button>`; }).join('')}</div>`:''}
+    <button type="button" class="tbtn rs-go" id="rsGo" data-id="${esc(o.id)}" onclick="rsSendOne(this.dataset.id)">${rt('send')}</button>
+  </div>`;
+  m.classList.add('show');
+}
+function rsPickDay(btn){ if(!RS) return; RS.day=btn.dataset.d; const o=ORDERS.find(x=>x.dbId===RS.ids[0]); if(o) rsRenderOne(o, RS.slots[o.dbId]); }
+function rsPickTime(btn){ if(!RS) return; const id=RS.ids[0]; RS.pick[id]=(RS.pick[id]===btn.dataset.k)?'':btn.dataset.k; document.querySelectorAll('.rs-times .rs-t').forEach(b=>b.classList.toggle('on', b.dataset.k===RS.pick[id])); }
+async function rsCall(dbId, k){
+  const [d,s]=String(k).split('|');
+  const r=await sb.rpc('khafet_staff_reschedule',{ p_order:dbId, p_date:d, p_start:+s, p_reason:RS_REASONS[RS.reason].ar });
+  if(r.error) throw r.error;
+  const o=ORDERS.find(x=>x.dbId===dbId); if(o){ o.date=d; o.startMin=+s; o.onTheWay=false; o.delayMin=0; }
+}
+async function rsSendOne(id){
+  const o=ORDERS.find(x=>x.id===id); if(!o||!RS||window._rsBusy) return;
+  if(RS.reason==null){ toast(rt('needReason')); return; }
+  const k=RS.pick[o.dbId]; if(!k){ toast(rt('needTime')); return; }
+  const btn=document.getElementById('rsGo'); if(btn){ btn.disabled=true; btn.textContent='⏳'; }
+  window._rsBusy=true;
+  try{ await rsCall(o.dbId, k); rsClose(); toast(rt('done')); render(); loadOrders(); }
+  catch(e){ toast(srvMsg(e)); if(btn){ btn.disabled=false; btn.textContent=rt('send'); }
+    if(/KHAFET_RS_TIME/.test(String((e&&e.message)||''))&&RS){ delete RS.slots[o.dbId]; RS.pick[o.dbId]=''; rsSlots(o.dbId, dateISO(new Date())).then(sl=>rsRenderOne(o, sl)).catch(()=>{}); } }
+  finally{ window._rsBusy=false; }
+}
+/* «ما أقدر أكمل اليوم»: طلبات اليوم من ساعة يختارها الفني، كل طلب ياخذ أقرب موعد فاضي من بكرة (يقدر يغيّره) */
+function rsToday(){ const td=dateISO(new Date()); return ORDERS.filter(o=>o.date===td && rsCan(o)).sort((a,b)=>a.startMin-b.startMin); }
+function rsBarHTML(){ const n=rsToday().length; return n?`<button type="button" class="rs-bar" onclick="openRsBulk()">⏰ <span>${rt('bulk')}</span><b>${ar(n)}</b></button>`:''; }
+function rsOptLabel(sl,d,s){ const x=parseISO(d), t0=new Date(); t0.setHours(0,0,0,0); const diff=Math.round((x-t0)/86400000);
+  const REL={ar:['اليوم','بكرة'],en:['Today','Tomorrow'],ne:['आज','भोलि'],hi:['आज','कल'],ur:['آج','کل']}[lang]||['Today','Tomorrow'];
+  return (diff===0?REL[0]:diff===1?REL[1]:WEEK[lang][x.getDay()]+' '+ar(x.getDate())+' '+MON[lang][x.getMonth()])+' · '+rsWin(sl,s); }
+function rsBulkSel(){ return rsToday().filter(o=>RS && RS.from!=null && o.startMin>=RS.from); }
+// الدفعة كلها من بكرة: «ما أقدر أكمل اليوم» ما يرجع أي طلب لليوم نفسه
+function rsDays(sl){ const td=dateISO(new Date()); return (sl.days||[]).filter(d=>d.d>td); }
+function rsAutoPick(){
+  if(!RS) return; const used=new Set();
+  rsBulkSel().forEach(o=>{ const sl=RS.slots[o.dbId]; if(!sl) return;
+    if(RS.pick[o.dbId] && !used.has(RS.pick[o.dbId])){ used.add(RS.pick[o.dbId]); return; }
+    RS.pick[o.dbId]='';
+    for(const d of rsDays(sl)){ for(const s of (d.s||[])){ const k=d.d+'|'+s; if(!used.has(k)){ RS.pick[o.dbId]=k; used.add(k); return; } } } });
+}
+function openRsBulk(){
+  const list=rsToday(); if(!list.length) return;
+  if(!cloudReady||!sb){ toast(lg('noconn')); return; }
+  RS={mode:'bulk', ids:list.map(o=>o.dbId), reason:null, slots:{}, pick:{}, from:list[0].startMin};
+  rsRenderBulk();
+  const tm=new Date(); tm.setDate(tm.getDate()+1); const from=dateISO(tm);
+  (async()=>{ for(const o of list){ if(!RS) return; try{ await rsSlots(o.dbId, from); }catch(e){ if(RS) RS.slots[o.dbId]={days:[]}; } rsAutoPick(); rsRenderBulk(); } })();
+}
+function rsRenderBulk(){
+  const m=document.getElementById('invModal'); if(!m||!RS||RS.mode!=='bulk') return;
+  const all=rsToday(), sel=rsBulkSel();
+  const froms=[...new Set(all.map(o=>o.startMin))];
+  const rows=sel.map(o=>{ const sl=RS.slots[o.dbId]; const opts=sl?rsDays(sl).flatMap(d=>(d.s||[]).map(s=>[d.d+'|'+s, rsOptLabel(sl,d.d,s)])).slice(0,40):null;
+    return `<div class="rs-row"><b>👤 ${esc(o.customer.name||'')} · ${esc(o.id)}</b><span class="rs-old">${jobTime(o.startMin)} · ${jobDate(o.date)}</span>
+      ${!opts?'<span class="rs-empty">⏳</span>':!opts.length?`<span class="rs-empty">${rt('none')}</span>`:`<select class="rs-sel" data-db="${esc(o.dbId)}" onchange="rsSetPick(this)">${opts.map(([k,l])=>`<option value="${k}"${RS.pick[o.dbId]===k?' selected':''}>${l}</option>`).join('')}</select>`}</div>`; }).join('');
+  m.innerHTML=`<div class="inv-card">
+    <div class="inv-head"><b>⏰ ${rt('bulk')}</b><button type="button" onclick="rsClose()">✕</button></div>
+    <div class="rs-sec" style="margin-top:4px">${rt('from')}</div>
+    <div class="rs-froms">${froms.map(f=>`<button type="button" class="rs-t${RS.from===f?' on':''}" style="padding:10px 16px" data-f="${f}" onclick="rsSetFrom(this)">${jobTime(f)}</button>`).join('')}</div>
+    <div class="rs-sec">${rt('why')}</div>${rsReasonsHTML()}
+    <div class="rs-sec">${rt('jobs')}</div>${rows}
+    <button type="button" class="tbtn rs-go" id="rsGo" onclick="rsSendBulk()">${rt('sendN', sel.length)}</button>
+  </div>`;
+  m.classList.add('show');
+}
+function rsSetFrom(btn){ if(!RS) return; RS.from=+btn.dataset.f; rsAutoPick(); rsRenderBulk(); }
+function rsSetPick(el){ if(!RS) return; RS.pick[el.dataset.db]=el.value; }
+async function rsSendBulk(){
+  if(!RS||window._rsBusy) return;
+  if(RS.reason==null){ toast(rt('needReason')); return; }
+  const sel=rsBulkSel(); if(!sel.length) return;
+  if(sel.some(o=>!RS.pick[o.dbId])){ toast(rt('needTime')); return; }
+  const btn=document.getElementById('rsGo'); if(btn){ btn.disabled=true; btn.textContent='⏳'; }
+  window._rsBusy=true; let ok=0, bad=0;
+  try{
+    for(const o of sel){
+      try{ await rsCall(o.dbId, RS.pick[o.dbId]); ok++; }
+      catch(e){
+        // الوقت انحجز قبل شوي: نجيب المواعيد من جديد وناخذ أقرب واحد فاضي مرة وحدة
+        if(/KHAFET_RS_TIME/.test(String((e&&e.message)||''))){ try{ delete RS.slots[o.dbId]; const tm=new Date(); tm.setDate(tm.getDate()+1); const sl=await rsSlots(o.dbId, dateISO(tm)); const d=rsDays(sl).find(x=>x.s&&x.s.length); if(d){ await rsCall(o.dbId, d.d+'|'+d.s[0]); ok++; continue; } }catch(e2){} }
+        bad++;
+      }
+    }
+  } finally { window._rsBusy=false; }
+  rsClose(); toast(bad?rt('fail',bad):rt('doneN',ok)); render(); loadOrders();
 }
 // حجز زيارة متابعة لنفس العميل (طلب جديد بنفس بيانات العميل والموقع)
 function openFollowup(id){
@@ -2438,7 +2632,7 @@ function renderInvoice(){
   m.innerHTML=`<div class="inv-card ke" data-inv="${esc(invEditing)}">
     <div class="ke-top"><img class="ke-lg" src="logo.png" alt="" onerror="this.remove()">
       <div class="ke-t"><b>${esc(invEditing)}</b><small>${[cust.name,cust.phone].filter(Boolean).map(esc).join(' · ')}</small></div>
-      <span class="ke-tag">${lg('kiInvoice')}</span><button class="ke-close" onclick="closeInvoice()" aria-label="${A?'إغلاق':'Close'}">✕</button></div>
+      <span class="ke-tag">${(()=>{ const o=invOrder(); return quoteable(o)&&!(o&&o.invoice)?lg('quoteTag'):lg('kiInvoice'); })()}</span><button class="ke-close" onclick="closeInvoice()" aria-label="${A?'إغلاق':'Close'}">✕</button></div>
     <div class="ke-in">
     ${invMember()?`<div class="inv-member">🏷️ ${A?'مشترك ريّح بالك · القطع بسعر المشترك':'Rayyeh Balak member · parts at member price'}</div>`:''}
     <div class="ke-find"><input class="ke-search" id="pkQ" value="${esc(pickQ)}" placeholder="🔍 ${A?'ابحث عن خدمة أو قطعة…':'Search a service or a part…'}" oninput="pickSearch(this.value)" autocomplete="off" /></div>
@@ -2454,6 +2648,7 @@ function renderInvoice(){
     ${invPct()>0&&!invItems.some(it=>it.booked)?`<div class="inv-disc">🎟️ خصم ${ar(invPct())}٪ للعميل · ينطبق تلقائياً</div>`:''}
     <div class="ke-tot"><span>${t('total')}</span><b>${ar(invGrand())} ${lg('cur')}</b></div>
     <div class="ke-note">${lg('estimateNote')}</div>
+    ${quoteable(invOrder())?`<div class="ke-note">📋 ${lg('quoteHint')}</div>`:''}
     ${(()=>{ const o=invOrder(); const paid=o?(+o.paidAmount||0):0; const bk=(o&&o.dbId)?(+o.bookedFinal||0):invBookedNet(); if(!bk&&!paid&&!invDelta()&&!(o&&o.subId&&o.subSvc==='visit')) return ''; return `<div class="inv-pay">
       ${bk?`<div><span>${lg('bookedFee')}</span><span>${ar(bk)} ${lg('cur')}</span></div>`:''}
       ${(()=>{ const oldX=round2(invItems.filter(it=>it&&!it.booked&&it._old).reduce((a,it)=>a+lineAmount(it),0)), newX=round2(invItems.filter(it=>it&&!it.booked&&!it._old).reduce((a,it)=>a+lineAmount(it),0));
@@ -2468,7 +2663,7 @@ function renderInvoice(){
       ${invRefund()>0?`<div class="refund"><span>${A?'يرجع للعميل':'Refund to customer'}</span><span>${ar(invRefund())} ${lg('cur')}</span></div>`:`<div class="due"><span>${lg('dueNow')}</span><span>${ar(invDueNow())} ${lg('cur')}</span></div>`}
     </div>`; })()}
     <div class="inv-acts">
-      <button class="tbtn done" onclick="saveInvoice()">${t('saveSend')}</button>
+      <button class="tbtn done" onclick="saveInvoice()">${quoteable(invOrder())?lg('quoteSend'):t('saveSend')}</button>
       <button class="tbtn inv" onclick="printInv()">${t('print')}</button>
     </div>
     </div>
@@ -2576,6 +2771,22 @@ Object.assign(LG.hi,{xWait:'ग्राहक की मंज़ूरी क�
   xNoDone:'ग्राहक के अतिरिक्त रकम मंज़ूर करने तक काम पूरा नहीं कर सकते',xNoPay:'भुगतान दर्ज करने से पहले ग्राहक की मंज़ूरी का इंतज़ार करें',xNotYet:'ग्राहक ने अभी अतिरिक्त रकम मंज़ूर नहीं की, जवाब का इंतज़ार करें',xUnpaid:'ग्राहक सहमत है, काम पूरा करने से पहले कार्ड मशीन का भुगतान दर्ज करें',xSent:'ग्राहक को भेजा · मंज़ूरी का इंतज़ार'});
 Object.assign(LG.ur,{xWait:'گاہک کی منظوری کا انتظار',xExtra:'اضافی رقم',xObj:'گاہک نے اضافی رقم پر اعتراض کیا',xObjHint:'بل بدلیں یا گاہک سے رابطہ کریں',xDevice:'گاہک متفق ہے، کارڈ مشین سے ادا کرے گا',xPaid:'گاہک نے منظور کر کے اضافی رقم ادا کر دی',
   xNoDone:'گاہک کی منظوری تک کام مکمل نہیں ہو سکتا',xNoPay:'ادائیگی درج کرنے سے پہلے گاہک کی منظوری کا انتظار کریں',xNotYet:'گاہک نے ابھی اضافی رقم منظور نہیں کی، جواب کا انتظار کریں',xUnpaid:'گاہک متفق ہے، کام مکمل کرنے سے پہلے کارڈ مشین کی ادائیگی درج کریں',xSent:'گاہک کو بھیج دیا · منظوری کا انتظار'});
+/* «السعر قبل الشغل» (فادية 2026-11-07): عرض السعر للعميل قبل البدء، الموافقة الحضورية، ونص الانتظار */
+Object.assign(LG.ar,{quoteBtn:'📋 عرض سعر للعميل',quoteTag:'عرض سعر',quoteSend:'📨 أرسل السعر للعميل',quoteHint:'يوصل العميل على الواتساب والتطبيق يوافق عليه قبل الشغل، والفاتورة النهائية ما تزيد عنه',quoteOkBtn:'🧾 الفاتورة · السعر معتمد ✅',
+  verbalBtn:'✅ وافق حضوريًا',verbalConfirm:'العميل وافق بالكلام على',verbalDone:'✓ سُجّلت الموافقة باسمك، ووصل العميل إشعار بها',verbalWait:'اعرض السعر على العميل وانتظر {n} دقيقة قبل تسجيل موافقته',verbalNone:'ما فيه سعر بانتظار الموافقة',approvedLbl:'✅ السعر معتمد',
+  xNotYet:'العميل ما وافق على السعر للحين. لو وافق بالكلام اضغط «وافق حضوريًا»'});
+Object.assign(LG.en,{quoteBtn:'📋 Price offer to customer',quoteTag:'Price offer',quoteSend:'📨 Send price to customer',quoteHint:'The customer gets it on WhatsApp and in the app to approve before the work; the final invoice cannot exceed it',quoteOkBtn:'🧾 Invoice · price approved ✅',
+  verbalBtn:'✅ Approved in person',verbalConfirm:'The customer verbally approved',verbalDone:'✓ Approval recorded in your name; the customer was notified',verbalWait:'Show the price to the customer and wait {n} min before recording approval',verbalNone:'No price is waiting for approval',approvedLbl:'✅ Price approved',
+  xNotYet:'The customer has not approved the price yet. If they agreed verbally, tap "Approved in person"'});
+Object.assign(LG.ne,{quoteBtn:'📋 ग्राहकलाई मूल्य प्रस्ताव',quoteTag:'मूल्य प्रस्ताव',quoteSend:'📨 ग्राहकलाई मूल्य पठाउनुहोस्',quoteHint:'ग्राहकले WhatsApp र एपमा पाउँछ र काम अघि स्वीकार गर्छ; अन्तिम बिल यसभन्दा बढी हुन सक्दैन',quoteOkBtn:'🧾 बिल · मूल्य स्वीकृत ✅',
+  verbalBtn:'✅ ग्राहक सामुन्ने सहमत',verbalConfirm:'ग्राहकले मुखले स्वीकार गर्नुभयो',verbalDone:'✓ स्वीकृति तपाईंको नाममा दर्ता भयो, ग्राहकलाई सूचना गयो',verbalWait:'ग्राहकलाई मूल्य देखाउनुहोस् र {n} मिनेट पर्खनुहोस्',verbalNone:'स्वीकृति पर्खिरहेको मूल्य छैन',approvedLbl:'✅ मूल्य स्वीकृत',
+  xNotYet:'ग्राहकले अझै मूल्य स्वीकार गरेको छैन। मुखले सहमत भए "ग्राहक सामुन्ने सहमत" थिच्नुहोस्'});
+Object.assign(LG.hi,{quoteBtn:'📋 ग्राहक को मूल्य प्रस्ताव',quoteTag:'मूल्य प्रस्ताव',quoteSend:'📨 ग्राहक को मूल्य भेजें',quoteHint:'ग्राहक को WhatsApp और ऐप पर मिलता है और काम से पहले मंज़ूर करता है; अंतिम बिल इससे ज़्यादा नहीं हो सकता',quoteOkBtn:'🧾 बिल · मूल्य मंज़ूर ✅',
+  verbalBtn:'✅ ग्राहक ने सामने मंज़ूर किया',verbalConfirm:'ग्राहक ने मौखिक रूप से मंज़ूर किया',verbalDone:'✓ मंज़ूरी आपके नाम से दर्ज हुई, ग्राहक को सूचना गई',verbalWait:'ग्राहक को मूल्य दिखाएँ और {n} मिनट प्रतीक्षा करें',verbalNone:'कोई मूल्य मंज़ूरी की प्रतीक्षा में नहीं',approvedLbl:'✅ मूल्य मंज़ूर',
+  xNotYet:'ग्राहक ने अभी मूल्य मंज़ूर नहीं किया। मौखिक सहमति हो तो "ग्राहक ने सामने मंज़ूर किया" दबाएँ'});
+Object.assign(LG.ur,{quoteBtn:'📋 گاہک کو قیمت کی پیشکش',quoteTag:'قیمت کی پیشکش',quoteSend:'📨 گاہک کو قیمت بھیجیں',quoteHint:'گاہک کو واٹس ایپ اور ایپ پر ملتی ہے اور کام سے پہلے منظور کرتا ہے؛ آخری بل اس سے زیادہ نہیں ہو سکتا',quoteOkBtn:'🧾 بل · قیمت منظور ✅',
+  verbalBtn:'✅ گاہک نے سامنے منظور کیا',verbalConfirm:'گاہک نے زبانی منظور کیا',verbalDone:'✓ منظوری آپ کے نام درج ہوئی، گاہک کو اطلاع گئی',verbalWait:'گاہک کو قیمت دکھائیں اور {n} منٹ انتظار کریں',verbalNone:'کوئی قیمت منظوری کے انتظار میں نہیں',approvedLbl:'✅ قیمت منظور',
+  xNotYet:'گاہک نے ابھی قیمت منظور نہیں کی۔ زبانی رضامندی ہو تو "گاہک نے سامنے منظور کیا" دبائیں'});
 function lg(k){ const d=LG[lang]||LG.ar; return d[k]||LG.ar[k]||''; }
 /* الشرح التعريفي: مرة وحدة بعد أول دخول على هذا الجهاز؛ لو اللغة ما اختيرت قبل يبدأ باختيار اللغة */
 function khMaybeTour(){
@@ -3536,22 +3747,24 @@ function render(){
       if(early && o.arrived) acts+=`<div class="tbtn arrivedlbl">${t('arrivedDone')}</div>`;
       if(early && !o.onTheWay && !o.arrived) acts+=`<button class="tbtn onway" onclick="markOnWay('${o.id}')">${lg('onway')}</button>`;
       if(early && !o.arrived) acts+=`<button class="tbtn arrive" onclick="markArrived('${o.id}')">${t('arrived')}</button>`;
-      if(early) acts+=`<button class="tbtn start" onclick="setJobStatus('${o.id}','progress')">${t('start')}</button>`;
+      if(early && !xPend(o)) acts+=`<button class="tbtn start" onclick="setJobStatus('${o.id}','progress')">${t('start')}</button>`;   // «السعر قبل الشغل»: لا بدء والسعر بانتظار العميل (الخادم يمنعه كذلك)
       acts += xPend(o)
         // الإضافة بانتظار العميل: لا إنهاء قبل ما يدفع أو يرد (الفاتورة تصير الزر الأساسي للتعديل)
-        ? `<div class="tbtn waitpay">${o.extraStatus==='objected'?'✋ '+lg('xObj'):'⏳ '+lg('xWait')} · ${ar(round2(o.extraAmount))}</div>`
+        ? `<div class="tbtn waitpay">${o.extraStatus==='objected'?'✋ '+lg('xObj'):'⏳ '+lg('xWait')} · ${ar(round2(o.extraAmount))}</div><button class="tbtn devpay" onclick="verbalOk('${o.id}')">${lg('verbalBtn')}</button>`
         : payDue(o)>0
         ? `<div class="tbtn waitpay">${lg('waitPay')} · ${ar(payDue(o))}</div>`+((devicePayOn()||o.userId===null)?`<button class="tbtn devpay" onclick="markCardPaid('${o.id}')">${lg('deviceBtn')}</button>`:'')
         : `<button class="tbtn done" onclick="setJobStatus('${o.id}','done')">${t('complete')}</button>`;
     }
     // زر الفاتورة (بعد بدء العمل)
     if(['confirmed','progress','done'].includes(o.status)){
-      acts += `<button class="tbtn inv ${o.invoice?'sent':''}" onclick="openInvoice('${o.id}')">${o.invoice?t('invoiceSent'):t('makeInvoice')}</button>`;
+      acts += `<button class="tbtn inv ${o.invoice?'sent':''}" onclick="openInvoice('${o.id}')">${o.invoice?(o.extraStatus==='approved'&&o.status!=='done'?lg('quoteOkBtn'):t('invoiceSent')):(quoteable(o)?lg('quoteBtn'):t('makeInvoice'))}</button>`;
     }
     // زر طلب الإلغاء (قبل الإنجاز، وما دام ما فيه طلب إلغاء قيد المراجعة) · القرار للإدارة
     if(o.status!=='done' && o.cancelReq!=='pending'){
       acts += `<button class="tbtn reject" data-id="${esc(o.id)}" onclick="openCancelReq(this.dataset.id)">${t('cxBtn')}</button>`;
     }
+    // تأجيل الموعد (2026-12-06): قبل الوصول، والعميل يوصله اعتذار بالسبب والموعد الجديد
+    if(rsCan(o)) acts += `<button class="tbtn resched" data-id="${esc(o.id)}" onclick="openResched(this.dataset.id)">${rt('btn')}</button>`;
     // زر حجز زيارة متابعة (بعد التأكيد/أثناء/بعد العمل)
     if(['confirmed','progress','done'].includes(o.status)){
       acts += `<button class="tbtn follow" onclick="openFollowup('${o.id}')">${t('followBtn')}</button>`;
@@ -3573,7 +3786,7 @@ function render(){
       ${isNew?`<div class="newband"><span class="dot"></span>${lang==='ar'?'جديد':'NEW'}${agoS?' • '+agoS:''}</div>`:''}
       <div class="tj-head">
         <span class="tj-when">🕐 ${jobTime(o.startMin)} · ${jobDate(o.date)}</span>
-        <span class="tj-badges">${payDue(o)>0&&o.status!=='new'?`<span class="status due-b">💳 ${ar(payDue(o))}</span>`:(o.paidAmount>0&&o.status!=='cancelled'?`<span class="status paid-b">${lg('paidLbl')}</span>`:'')}${o.arrived?`<span class="status arrived-b">${t('arrivedBadge')}</span>`:''}${memberBadge(o)}${cxBadge(o)}<span class="status ${esc(o.status)}">${esc(t('st')[o.status]||o.status)}</span></span>
+        <span class="tj-badges">${o.extraStatus==='approved'&&o.status!=='done'?`<span class="status paid-b">${lg('approvedLbl')}</span> `:''}${payDue(o)>0&&o.status!=='new'?`<span class="status due-b">💳 ${ar(payDue(o))}</span>`:(o.paidAmount>0&&o.status!=='cancelled'?`<span class="status paid-b">${lg('paidLbl')}</span>`:'')}${o.arrived?`<span class="status arrived-b">${t('arrivedBadge')}</span>`:''}${memberBadge(o)}${cxBadge(o)}<span class="status ${esc(o.status)}">${esc(t('st')[o.status]||o.status)}</span></span>
       </div>
       <div class="tj-body">
         ${o.quick?`<div class="quick-tag">${t('quickTag')}</div>`:''}${(!o.quick||(o.items||[]).some(i=>i&&i.id&&i.id!=='quick'))?`<div class="tj-row"><span class="tj-k">🔧 ${t('whatNeeded')}</span><span class="tj-v">${work}</span></div>`:''}
@@ -3623,7 +3836,7 @@ function render(){
       </div>
       ${!usingCloud?`<div class="offline">⚠️ ${t('offline')}</div>`:''}
     </div>`;
-  const ordersContent=`${renderCalendar()}${cancelledRefundRows()}<div class="jobs">${cards}</div>`;
+  const ordersContent=`${rsBarHTML()}${renderCalendar()}${cancelledRefundRows()}<div class="jobs">${cards}</div>`;
 
   // ═ مربّعات الرئيسية (زي لوحة الإدارة) · متعددة اللغات ═
   const CARDS=[['orders','orders',tl(0),ar(openCount)],['inv','box',tl(1),ar((INV||[]).length)],['book','calplus',tl(2),''],['invoices','receipt',tl(3),'']];
@@ -3635,7 +3848,7 @@ function render(){
   let view;
   if(tab==='home'){
     /* الرئيسية: الجدول فقط · تفاصيل الحجز تطلع بس للمربع المضغوط */
-    view=`${heroHTML}${tasksHomePanel()}${schedHTML()}${shown.length?`
+    view=`${heroHTML}${rsBarHTML()}${tasksHomePanel()}${schedHTML()}${shown.length?`
       <div style="margin-top:16px;font-weight:900;font-size:1.08rem">📋 ${lang==='ar'?'تفاصيل الحجز':'Booking details'}</div>
       <div class="jobs" style="margin-top:10px">${cards}</div>`:''}`;
   } else {
