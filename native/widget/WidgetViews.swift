@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// الشكل المعتمد «كل فاتورة مربع»: بنفسجي مدفوعة، أخضر انرسلت وما اندفعت، رمادي ما انرسلت.
+/// الشكل المعتمد «كل فاتورة مربع»: أخضر مدفوعة، بنفسجي انرسلت وما اندفعت، رمادي ما انرسلت.
 enum Ink {
     static func hex(_ v: UInt32) -> Color {
         Color(.sRGB, red: Double((v >> 16) & 255) / 255, green: Double((v >> 8) & 255) / 255, blue: Double(v & 255) / 255, opacity: 1)
     }
-    static let bg = hex(0x0F1217), lime = hex(0xC6FF4F), violet = hex(0x8E7BFF), track = hex(0x252A33), gray = hex(0xA9B0BC), red = hex(0xFF6B57), redInk = hex(0x1A0704)
+    static let bg = hex(0x0F1217), lime = hex(0xC6FF4F), gold = hex(0xFFC83D), violet = hex(0x8E7BFF), track = hex(0x252A33), gray = hex(0xA9B0BC), red = hex(0xFF6B57), redInk = hex(0x1A0704)
 }
 
 struct Metric: View {
@@ -36,7 +36,7 @@ struct Squares: View {
                 HStack(spacing: sp) {
                     ForEach(0..<total, id: \.self) { i in
                         RoundedRectangle(cornerRadius: min(radius, g.size.width / CGFloat(total) * 0.3), style: .continuous)
-                            .fill(i < paid ? Ink.violet : i < paid + sent ? Ink.lime : Ink.track)
+                            .fill(i < paid ? Ink.lime : i < paid + sent ? Ink.violet : Ink.track)
                     }
                 }
             }
@@ -76,12 +76,20 @@ struct Income: View {
     }
 }
 
+/// المدفوع من طلبات اليوم (بالأخضر)
+struct Paid: View {
+    let s: DayStats, size: CGFloat
+    var body: some View {
+        Metric(icon: "banknote", value: Fmt.n(s.paid), size: size, tint: Ink.lime, label: "المدفوع \(Fmt.n(s.paid)) ريال", color: Ink.lime).privacySensitive()
+    }
+}
+
 struct Profit: View {
     let s: DayStats, size: CGFloat
     var body: some View {
         let neg = s.profit < 0
-        Metric(icon: neg ? "arrow.down.right" : "arrow.up.right", value: Fmt.n(abs(s.profit)), size: size, tint: neg ? Ink.red : Ink.lime,
-               label: neg ? "خسارة اليوم \(Fmt.n(abs(s.profit))) ريال" : "صافي ربح اليوم \(Fmt.n(s.profit)) ريال", color: neg ? Ink.red : Ink.lime)
+        Metric(icon: neg ? "arrow.down.right" : "arrow.up.right", value: Fmt.n(abs(s.profit)), size: size, tint: neg ? Ink.red : Ink.gold,
+               label: neg ? "خسارة اليوم \(Fmt.n(abs(s.profit))) ريال" : "صافي ربح اليوم \(Fmt.n(s.profit)) ريال", color: neg ? Ink.red : Ink.gold)
             .privacySensitive()
     }
 }
@@ -130,16 +138,19 @@ struct MediumBody<C: View, A: View>: View {
                         DayLabel(s: s, past: back > 0, size: 15).frame(width: 46)
                         arrow(false)
                     }
-                    Profit(s: s, size: 21)
+                    HStack(spacing: 11) {
+                        Paid(s: s, size: 18)
+                        Profit(s: s, size: 18)
+                    }
                 }
             }
             Spacer(minLength: 3)
             Squares(s: s, height: 22, gap: 6, radius: 7)
             Spacer(minLength: 3)
             HStack(spacing: 18) {
-                Metric(icon: "checkmark", value: Fmt.n(s.invoicesPaid), size: 20, tint: Ink.violet, label: "فواتير مدفوعة \(s.invoicesPaid)")
-                Metric(icon: "paperplane", value: Fmt.n(s.invoicesSent), size: 20, tint: Ink.lime, label: "فواتير انرسلت \(s.invoicesSent)")
-                if back == 0 { Metric(icon: "calendar", value: Fmt.n(s.bookingsTomorrow), size: 20, tint: Ink.gray, label: "حجوزات بكرة \(s.bookingsTomorrow)") }
+                Metric(icon: "checkmark", value: Fmt.n(s.invoicesPaid), size: 20, tint: Ink.lime, label: "فواتير مدفوعة \(s.invoicesPaid)")
+                Metric(icon: "paperplane", value: Fmt.n(s.invoicesSent), size: 20, tint: Ink.violet, label: "فواتير انرسلت \(s.invoicesSent)")
+                if back == 0 { Metric(icon: "calendar", value: Fmt.n(s.bookingsAhead), size: 20, tint: Ink.gray, label: "الحجوزات الجاية \(s.bookingsAhead)") }
                 Spacer(minLength: 0)
                 complaints()
             }
@@ -154,23 +165,24 @@ struct SmallBody<C: View, A: View>: View {
     @ViewBuilder let complaints: () -> C
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 4) {
-                Income(s: s, size: 38)
-                Spacer(minLength: 0)
-                if stale { StaleClock() }
-            }
-            HStack(spacing: 4) {
-                Profit(s: s, size: 18)
+            HStack(spacing: 3) {
+                Income(s: s, size: 32)
                 Spacer(minLength: 0)
                 arrow(true)
                 arrow(false)
             }
-            .padding(.top, 4)
+            HStack(spacing: 4) {
+                Paid(s: s, size: 15)
+                Spacer(minLength: 0)
+                Profit(s: s, size: 15)
+            }
+            .padding(.top, 5)
             Spacer(minLength: 3)
             Squares(s: s, height: 16, gap: 4, radius: 5)
             Spacer(minLength: 3)
             HStack {
-                if back > 0 { DayLabel(s: s, past: true, size: 17) } else { Metric(icon: "calendar", value: Fmt.n(s.bookingsTomorrow), size: 17, tint: Ink.gray, label: "حجوزات بكرة \(s.bookingsTomorrow)") }
+                if back > 0 { DayLabel(s: s, past: true, size: 17) } else { Metric(icon: "calendar", value: Fmt.n(s.bookingsAhead), size: 17, tint: Ink.gray, label: "الحجوزات الجاية \(s.bookingsAhead)") }
+                if stale { StaleClock() }
                 Spacer(minLength: 0)
                 complaints()
             }

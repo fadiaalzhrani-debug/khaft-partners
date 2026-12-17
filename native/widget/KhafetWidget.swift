@@ -58,7 +58,7 @@ enum Store {
 }
 
 struct Provider: TimelineProvider {
-    static let sample = DayStats(income: 1019, profit: 920, invoicesTotal: 7, invoicesSent: 6, invoicesPaid: 4, invoicesSentUnpaid: 2, bookingsTomorrow: 4, openComplaints: 0, updatedAt: Date(), day: "2026-12-16")
+    static let sample = DayStats(income: 1019, paid: 763, profit: 920, invoicesTotal: 7, invoicesSent: 6, invoicesPaid: 4, invoicesSentUnpaid: 2, bookingsAhead: 4, openComplaints: 0, updatedAt: Date(), day: "2026-12-16")
 
     func placeholder(in context: Context) -> StatsEntry { StatsEntry(date: Date(), load: .ok(Self.sample)) }
 
@@ -105,7 +105,7 @@ struct KhafetWidgetView: View {
                 let s = all.back(entry.back), last = entry.back >= (all.days?.count ?? 0)
                 if family == .systemSmall {
                     SmallBody(s: s, stale: entry.stale, back: entry.back) { older in
-                        Button(intent: ShowDayIntent(older: older)) { DayArrow(older: older, on: older ? !last : entry.back > 0, width: 28, height: 26) }.buttonStyle(.plain)
+                        Button(intent: ShowDayIntent(older: older)) { DayArrow(older: older, on: older ? !last : entry.back > 0, width: 25, height: 26) }.buttonStyle(.plain)
                     } complaints: {
                         Button(intent: OpenComplaintsIntent()) { ComplaintsPill(count: s.openComplaints, height: 30, size: 16) }.buttonStyle(.plain)
                     }

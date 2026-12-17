@@ -2,12 +2,13 @@ import Foundation
 
 struct DayStats: Codable, Equatable {
     var income: Double
+    var paid: Double
     var profit: Double
     var invoicesTotal: Int
     var invoicesSent: Int
     var invoicesPaid: Int
     var invoicesSentUnpaid: Int
-    var bookingsTomorrow: Int
+    var bookingsAhead: Int
     var openComplaints: Int
     var updatedAt: Date
     var day: String? = nil
@@ -17,8 +18,8 @@ struct DayStats: Codable, Equatable {
     func back(_ n: Int) -> DayStats {
         guard n > 0, let d = days, n <= d.count else { return self }
         let p = d[n - 1]
-        return DayStats(income: p.income, profit: p.profit, invoicesTotal: p.invoicesTotal, invoicesSent: p.invoicesSent, invoicesPaid: p.invoicesPaid, invoicesSentUnpaid: p.invoicesSentUnpaid,
-                        bookingsTomorrow: 0, openComplaints: openComplaints, updatedAt: updatedAt, day: p.day)
+        return DayStats(income: p.income, paid: p.paid, profit: p.profit, invoicesTotal: p.invoicesTotal, invoicesSent: p.invoicesSent, invoicesPaid: p.invoicesPaid, invoicesSentUnpaid: p.invoicesSentUnpaid,
+                        bookingsAhead: 0, openComplaints: openComplaints, updatedAt: updatedAt, day: p.day)
     }
 
     /// 2026-12-16 تصير 16/12
@@ -31,6 +32,7 @@ struct DayStats: Codable, Equatable {
 struct PastDay: Codable, Equatable {
     var day: String
     var income: Double
+    var paid: Double
     var profit: Double
     var invoicesTotal: Int
     var invoicesSent: Int
