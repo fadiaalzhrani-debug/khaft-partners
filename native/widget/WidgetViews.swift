@@ -90,25 +90,56 @@ struct StaleClock: View {
     var body: some View { Image(systemName: "clock").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.gray).accessibilityLabel("الأرقام قديمة") }
 }
 
-/// complaints: الزر نفسه يجي من برّا (رابط في المتوسط، ونيّة في الصغير)
-struct MediumBody<C: View>: View {
-    let s: DayStats, stale: Bool
+/// سهم الأيام: اليمين للي قبل، واليسار يرجّع لليوم
+struct DayArrow: View {
+    let older: Bool, on: Bool
+    var width: CGFloat = 34, height: CGFloat = 28
+    var body: some View {
+        Image(systemName: older ? "chevron.right" : "chevron.left").font(.system(size: 14, weight: .bold))
+            .foregroundStyle(on ? Color.white : Ink.gray.opacity(0.35))
+            .frame(width: width, height: height)
+            .background(Capsule().fill(Ink.track.opacity(on ? 1 : 0.45)))
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(older ? "اليوم اللي قبل" : "اليوم اللي بعد")
+    }
+}
+
+struct DayLabel: View {
+    let s: DayStats, past: Bool, size: CGFloat
+    var body: some View {
+        Text(s.dayLabel).font(.system(size: size, weight: .bold)).monospacedDigit().foregroundStyle(past ? Color.white : Ink.gray)
+            .lineLimit(1).minimumScaleFactor(0.7).accessibilityLabel("يوم \(s.dayLabel)")
+    }
+}
+
+/// complaints وarrow: الأزرار نفسها تجي من برّا. back: كم يوم رجعنا
+struct MediumBody<C: View, A: View>: View {
+    let s: DayStats, stale: Bool, back: Int
+    @ViewBuilder let arrow: (Bool) -> A
     @ViewBuilder let complaints: () -> C
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 10) {
                 Income(s: s, size: 52)
                 Spacer(minLength: 0)
-                if stale { StaleClock().padding(.top, 4) }
-                Profit(s: s, size: 24)
+                if stale { StaleClock().padding(.top, 8) }
+                VStack(alignment: .trailing, spacing: 1) {
+                    HStack(spacing: 4) {
+                        arrow(true)
+                        DayLabel(s: s, past: back > 0, size: 15).frame(width: 46)
+                        arrow(false)
+                    }
+                    Profit(s: s, size: 21)
+                }
             }
-            Spacer(minLength: 4)
-            Squares(s: s, height: 26, gap: 6, radius: 8)
-            Spacer(minLength: 4)
+            Spacer(minLength: 3)
+            Squares(s: s, height: 22, gap: 6, radius: 7)
+            Spacer(minLength: 3)
             HStack(spacing: 18) {
                 Metric(icon: "checkmark", value: Fmt.n(s.invoicesPaid), size: 20, tint: Ink.violet, label: "فواتير مدفوعة \(s.invoicesPaid)")
                 Metric(icon: "paperplane", value: Fmt.n(s.invoicesSent), size: 20, tint: Ink.lime, label: "فواتير انرسلت \(s.invoicesSent)")
-                Metric(icon: "calendar", value: Fmt.n(s.bookingsTomorrow), size: 20, tint: Ink.gray, label: "حجوزات بكرة \(s.bookingsTomorrow)")
+                if back == 0 { Metric(icon: "calendar", value: Fmt.n(s.bookingsTomorrow), size: 20, tint: Ink.gray, label: "حجوزات بكرة \(s.bookingsTomorrow)") }
                 Spacer(minLength: 0)
                 complaints()
             }
@@ -117,23 +148,29 @@ struct MediumBody<C: View>: View {
     }
 }
 
-struct SmallBody<C: View>: View {
-    let s: DayStats, stale: Bool
+struct SmallBody<C: View, A: View>: View {
+    let s: DayStats, stale: Bool, back: Int
+    @ViewBuilder let arrow: (Bool) -> A
     @ViewBuilder let complaints: () -> C
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Income(s: s, size: 41)
-            HStack(spacing: 6) {
-                Profit(s: s, size: 19)
+            HStack(alignment: .top, spacing: 4) {
+                Income(s: s, size: 38)
                 Spacer(minLength: 0)
                 if stale { StaleClock() }
             }
-            .padding(.top, 6)
-            Spacer(minLength: 4)
-            Squares(s: s, height: 18, gap: 4, radius: 5)
-            Spacer(minLength: 4)
+            HStack(spacing: 4) {
+                Profit(s: s, size: 18)
+                Spacer(minLength: 0)
+                arrow(true)
+                arrow(false)
+            }
+            .padding(.top, 4)
+            Spacer(minLength: 3)
+            Squares(s: s, height: 16, gap: 4, radius: 5)
+            Spacer(minLength: 3)
             HStack {
-                Metric(icon: "calendar", value: Fmt.n(s.bookingsTomorrow), size: 17, tint: Ink.gray, label: "حجوزات بكرة \(s.bookingsTomorrow)")
+                if back > 0 { DayLabel(s: s, past: true, size: 17) } else { Metric(icon: "calendar", value: Fmt.n(s.bookingsTomorrow), size: 17, tint: Ink.gray, label: "حجوزات بكرة \(s.bookingsTomorrow)") }
                 Spacer(minLength: 0)
                 complaints()
             }

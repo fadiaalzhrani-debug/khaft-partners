@@ -7,7 +7,7 @@ SRC = 'native/widget'
 DST = 'ios/App/KhafetWidget'
 FileUtils.rm_rf(DST)
 FileUtils.mkdir_p(DST)
-files = %w[KhafetWidget.swift WidgetViews.swift WidgetModel.swift KhVault.swift OpenComplaintsIntent.swift]
+files = %w[KhafetWidget.swift WidgetViews.swift WidgetModel.swift KhVault.swift OpenComplaintsIntent.swift ShowDayIntent.swift]
 (files + %w[Info.plist KhafetWidget.entitlements]).each { |f| FileUtils.cp("#{SRC}/#{f}", "#{DST}/#{f}") }
 
 p = Xcodeproj::Project.open('ios/App/App.xcodeproj')

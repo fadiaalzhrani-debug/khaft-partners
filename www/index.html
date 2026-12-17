@@ -19,8 +19,17 @@
     if(g('khafet_provider_phone')) return 'provider.html';
     if(g('khafet_admin_ok')==='1') return 'admin.html';
   }catch(e){} return null; }
-  var t=target(); if(t){ location.replace(t); return; }
-  var C=window.Capacitor; if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return;
+  var C=window.Capacitor;
+  // فتحة من زر الشكاوى في الويدجت أو من إشعار: نروح لها مباشرة بدل ما نمر على اللوحة (2026-12-17)
+  function leave(t){ var W=null,N=null,left=false; try{ if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.getPlatform()==='ios'){ W=C.Plugins&&C.Plugins.KhafetWidget; N=C.Plugins&&C.Plugins.PushNotifications; } }catch(e){}
+    function f(u){ if(!left){ left=true; location.replace(u); } }
+    function to(l){ l=String(l||''); return l.indexOf('complaints')===0?'shakawa.html'+(l.split(':')[1]?'#'+l.split(':')[1].replace(/[^a-z0-9]/gi,''):''):l==='today'?'admin.html':null; }
+    if(!W||!W.take){ f(t); return; }
+    document.documentElement.classList.add('boot'); setTimeout(function(){ f(t); },1500);
+    try{ if(N) N.addListener('pushNotificationActionPerformed',function(e){ var l=((e&&e.notification&&e.notification.data)||{}).link,u=to(l); if(!u) return; if(left){ try{ sessionStorage.setItem('kh_link',l); }catch(x){} } f(u); }); }catch(e){}
+    W.take().then(function(r){ f(to(r&&r.link)||t); },function(){ f(t); }); }
+  var t=target(); if(t){ leave(t); return; }
+  if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return;
   var P=null; try{ P=(typeof C.registerPlugin==='function'?C.registerPlugin('Preferences'):null)||(C.Plugins&&C.Plugins.Preferences)||null; }catch(e){}
   if(!P) return;
   document.documentElement.classList.add('boot');
@@ -29,7 +38,7 @@
   var KEYS=['khafet_techlang','kh_lang_chosen','khafet_worker_auth','khafet_staff_ok','khafet_provider_phone','khafet_admin_ok','khafet_remember','khafet_uilang','khafet_lang'];
   function fromSec(k){ if(!Sx) return Promise.resolve(); return Sx.get({key:k}).then(function(r){ if(r&&r.value!=null){ try{ localStorage.setItem(k,r.value); }catch(e){} } }).catch(function(){}); }
   Promise.all(KEYS.map(function(k){ if(!P) return fromSec(k); return P.get({key:k}).then(function(r){ if(r&&r.value!=null){ try{ localStorage.setItem(k,r.value); }catch(e){} } else return fromSec(k); }).catch(function(){ return fromSec(k); }); }))
-    .then(function(){ var t2=target(); if(t2){ location.replace(t2); } else finish(); }).catch(finish);
+    .then(function(){ var t2=target(); if(t2){ leave(t2); } else finish(); }).catch(finish);
 })();
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23141414'/><text y='.9em' x='18' font-size='58'>🤝</text></svg>" />
