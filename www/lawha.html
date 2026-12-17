@@ -505,7 +505,7 @@ function render(){
   setTimeout(queueTriage,0);
   renderOverlay();
 }
-let OWNER_CMP=null; window.khOwnerReady=n=>{ OWNER_CMP=n; if(!NAV.find(x=>x.k==='shakawa')) NAV.splice(4,0,{k:'shakawa', ic:'chat', l:['شكاوى تنتظرك','Complaints waiting'], badge:()=>OWNER_CMP||0}); renderNav(); };   // المالك فقط
+let OWNER_CMP=null; window.khOwnerReady=n=>{ OWNER_CMP=n; if(!NAV.find(x=>x.k==='shakawa')) NAV.splice(4,0,{k:'shakawa', ic:'chat', l:['شكاوى تنتظرك','Complaints waiting'], badge:()=>OWNER_CMP||0}); if(VIEW==='home') render(); else renderNav(); };   // المالك فقط
 const NAV=[
   {k:'home', ic:'home', l:['الرئيسية','Home']},
   {k:'orders', ic:'orders', l:['الطلبات','Orders'], badge:()=>kpis().news},
@@ -862,6 +862,7 @@ function homeHTML(){
     +days.map(([d,l])=>dayBlock(d,ORDERS,ATT.lone,l)).join('')
     +'</div></div>'
     +'<div class="card" id="more"><div class="ch"><h2>'+LX('المزيد','More')+'</h2><span class="sub">'+LX('الأقسام التفصيلية','Detailed sections')+'</span></div><div class="cb more">'
+    +(OWNER_CMP!=null?'<button onclick="nav(\'shakawa\')">'+pic('chat')+'<span>'+LX('شكاوى تنتظرك','Complaints waiting')+(OWNER_CMP?' '+OWNER_CMP:'')+'</span></button>':'')
     +NAV.filter(n=>n.legacy).map(n=>'<button onclick="legacy(\''+n.legacy+'\')">'+pic(n.ic)+'<span>'+LX(n.l[0],n.l[1])+'</span></button>').join('')
     +MORE.map(m=>'<button onclick="legacy(\''+m[0]+'\')">'+pic(m[1])+'<span>'+LX(m[2],m[3])+'</span></button>').join('')+'</div></div>';
 }

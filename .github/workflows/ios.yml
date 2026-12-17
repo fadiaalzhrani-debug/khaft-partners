@@ -157,6 +157,7 @@ jobs:
           codesign -d --entitlements :- "$A" 2>/dev/null | grep -q com.khafet.partners.shared
           codesign -d --entitlements :- "$W" 2>/dev/null | grep -q com.khafet.partners.shared
           codesign -d --entitlements :- "$A" 2>/dev/null | grep -q aps-environment
+          grep -q KhafetWidgetPlugin "$A/capacitor.config.json" && grep -q kh-widget.js "$A/public/admin.html" && ls "$A/public/shakawa.html"
           E=$(plutil -extract CFBundleExecutable raw "$A/Info.plist")
           otool -L "$A/$E" | grep -i -E 'AppIntents|WidgetKit'
           # التطبيق يشتغل من iOS 15 وهذا الإطار من 16: لازم يكون ربطه ضعيفًا

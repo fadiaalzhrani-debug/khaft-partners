@@ -71,6 +71,7 @@ struct Income: View {
     var body: some View {
         Text(Fmt.n(s.income)).font(.system(size: size, weight: .bold)).monospacedDigit().tracking(-size * 0.02)
             .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.45).privacySensitive()
+            .padding(.top, -size * 0.2).padding(.bottom, -size * 0.14)   // ارتفاع السطر أكبر من الرقم نفسه
             .accessibilityLabel("دخل اليوم \(Fmt.n(s.income)) ريال")
     }
 }
@@ -98,8 +99,8 @@ struct MediumBody<C: View>: View {
             HStack(alignment: .top, spacing: 10) {
                 Income(s: s, size: 52)
                 Spacer(minLength: 0)
-                if stale { StaleClock().padding(.top, 9) }
-                Profit(s: s, size: 24).padding(.top, 6)
+                if stale { StaleClock().padding(.top, 4) }
+                Profit(s: s, size: 24)
             }
             Spacer(minLength: 4)
             Squares(s: s, height: 26, gap: 6, radius: 8)
@@ -127,6 +128,7 @@ struct SmallBody<C: View>: View {
                 Spacer(minLength: 0)
                 if stale { StaleClock() }
             }
+            .padding(.top, 6)
             Spacer(minLength: 4)
             Squares(s: s, height: 18, gap: 4, radius: 5)
             Spacer(minLength: 4)

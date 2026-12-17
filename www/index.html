@@ -309,6 +309,5 @@ function hasLang(){ try{ return !!(localStorage.getItem("kh_lang_chosen")||local
 applyI18();
 (function waitBoot(){ if(document.documentElement.classList.contains("boot")){ setTimeout(waitBoot,150); return; } applyI18(); if(!hasLang()) langPicker(); })();
 </script>
-<script src="kh-widget.js"></script>
 </body>
 </html>

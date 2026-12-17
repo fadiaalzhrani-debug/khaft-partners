@@ -3,17 +3,19 @@
 (function(){
   var C=window.Capacitor, native=!!(C&&C.isNativePlatform&&C.isNativePlatform()), ios=native&&C.getPlatform&&C.getPlatform()==='ios';
   var P=null, t=null, SB='https://zulogtqxbuqxmdmjpzqj.supabase.co', KEY='sb_publishable_ssggqTzT4GG4sreXV1LObQ_C3yiYhaG';
-  try{ if(ios&&C.registerPlugin) P=C.registerPlugin('KhafetWidget'); }catch(e){}
+  // الجسر الأصلي ما فيه registerPlugin إلا مع مكتبة الويب، والإضافات موجودة في Plugins
+  function plug(n){ try{ if(typeof C.registerPlugin==='function') return C.registerPlugin(n); }catch(e){} return (C.Plugins&&C.Plugins[n])||null; }
+  if(ios) P=plug('KhafetWidget');
   var page=location.pathname.split('/').pop()||'index.html';
   function go(link){
     link=String(link||''); if(!link) return;
-    if(link.indexOf('complaints')===0){ var ref=(link.split(':')[1]||'').replace(/[^a-z0-9]/gi,''); if(page==='shakawa.html'){ if(ref&&window.openRef) window.openRef(ref); else location.reload(); } else location.href='shakawa.html'+(ref?'#'+ref:''); }
+    if(link.indexOf('complaints')===0){ var ref=(link.split(':')[1]||'').replace(/[^a-z0-9]/gi,''); if(page==='shakawa.html'){ if(ref&&window.openRef) window.openRef(ref); } else location.href='shakawa.html'+(ref?'#'+ref:''); }
     else if(link==='today'&&page!=='admin.html') location.href='admin.html';
   }
   function take(){ if(P) P.take().then(function(r){ go(r&&r.link); }).catch(function(){}); }
   if(P){ try{ P.addListener('link',take); }catch(e){} take(); }
   // الضغط على الإشعار
-  if(native) try{ var PN=C.registerPlugin('PushNotifications'); PN.addListener('pushNotificationActionPerformed',function(e){ var d=(e&&e.notification&&e.notification.data)||{}; go(d.link); }); }catch(e){}
+  if(native) try{ var PN=plug('PushNotifications'); if(PN) PN.addListener('pushNotificationActionPerformed',function(e){ var d=(e&&e.notification&&e.notification.data)||{}; go(d.link); }); }catch(e){}
   window.KhWidget={
     owner:null,
     init:function(sb){ var me=this;
