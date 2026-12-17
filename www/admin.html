@@ -795,6 +795,7 @@ body{padding-top:calc(66px + env(safe-area-inset-top))}
 
 <link rel="stylesheet" href="warehouse.css" />
 <script src="warehouse.js"></script>
+<script src="kh-widget.js"></script>
 <script defer src="vendor/supabase.min.js"></script>
 <script>
 const SUPABASE_URL='https://zulogtqxbuqxmdmjpzqj.supabase.co';
@@ -2002,6 +2003,7 @@ const ST_GROUPS=[
     ['rizq_announcement','إعلان الفنيين (اتركه فارغًا لإخفائه)','Technician announcement (leave empty to hide)','text'] ] },
   { id:'wabot', t:['🤖 بوت الواتساب','🤖 WhatsApp bot'], d:['يرد على رسائل الواتساب تلقائيًا بالسعر ورابط الحجز. أطفئه ويسكت فورًا.','Replies to WhatsApp messages automatically with the price and a booking link. Switch off and it goes silent.'], f:[
     ['wa_bot_enabled','البوت شغّال','Bot on','bool'],
+    ['wa_digest_enabled','ملخص الأرقام بالواتساب (اليومي والأسبوعي والشهري)','WhatsApp numbers digest (daily, weekly, monthly)','bool'],
     ['wa_bot_hello','رسالة الترحيب','Greeting message','text'],
     ['wa_bot_max_hour','أقصى ردود للرقم الواحد في الساعة','Max replies per number per hour','num'] ] },
   { id:'contact', t:['📞 التواصل','📞 Contact'], d:['الرقم اللي يظهر للعميل في التطبيق والفاتورة.','The number customers see in the app and invoice.'], f:[
@@ -2559,6 +2561,7 @@ function rtRetry(){   // إعادة الاشتراك بعد انقطاع الق�
 }
 function subscribe(){
   if(!cloudReady||!sb||!loggedIn) return;
+  if(!_kwOn){ _kwOn=true; try{ window.KhWidget&&KhWidget.init(sb); }catch(e){} }   // ويدجت المالك وبطاقة الشكاوى (kh-widget.js)
   try{ initPush(); }catch(e){}   // تسجيل جهاز الأدمن للإشعارات مع كل دخول (آمن التكرار)
   if(rtAlive()) return;   // مشترك أصلًا: ما نكرر القناة (كل دخول يستدعيها)
   const old=_rtCh; _rtCh=null;
@@ -2567,7 +2570,7 @@ function subscribe(){
     // اسم جديد لكل محاولة: المكتبة ترجّع القناة القديمة لو الاسم نفسه وهي ما انحذفت بعد
     const ch=sb.channel('khafet_admin_'+(++_rtSeq));
     _rtCh=ch;
-    ch.on('postgres_changes',{event:'*',schema:'public',table:'khafet_orders'},(p)=>{ if(loggedIn){ liveReload(); try{ orderAlert(p); }catch(e){} } })
+    ch.on('postgres_changes',{event:'*',schema:'public',table:'khafet_orders'},(p)=>{ if(loggedIn){ liveReload(); try{ window.KhWidget&&KhWidget.reload(); }catch(e){} try{ orderAlert(p); }catch(e){} } })
       .subscribe(st=>{
         if(_rtCh!==ch) return;   // قناة قديمة استُبدلت
         if(st==='SUBSCRIBED'){ const again=_rtWait>0; _rtWait=0; clearTimeout(_rtRetryT); _rtRetryT=null; if(again) liveReload(); }   // رجع الاتصال بعد انقطاع: نحمّل اللي فاتنا
@@ -2664,7 +2667,10 @@ async function verifyAdminOtp(){
     otpSent=false; loggedIn=true; loadAll(); subscribe();
   }catch(e){ lgFail((e&&e.message==='no-admin') ? 'هذا الرقم ليس له صلاحية إدارة' : (e&&e.message==='net') ? 'تعذّر الاتصال بالخادم، حاولي مرة ثانية' : 'الرمز غير صحيح'); }
 }
-async function logout(){ if(!confirm(LX('تسجيل الخروج؟ بتحتاج رمز جديد بالرسائل عند الدخول القادم.','Sign out? You will need a new SMS code next time.'))) return; rtStop(); try{ await khPushOff(); }catch(e){} try{ if(sb) await sb.auth.signOut(); }catch(e){} loggedIn=false; ['khafet_admin_auth','khafet_admin_ok','kh_outbox','kh_pv_outbox'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); admWipeCache(); render(); }
+/* المالك فقط: عدد الشكاوى اللي تنتظره (null لغيره) · 2026-12-17 */
+var OWNER_CMP=null, _kwOn=false;
+window.khOwnerReady=n=>{ OWNER_CMP=n; if(!adminSection) render(); };
+async function logout(){ if(!confirm(LX('تسجيل الخروج؟ بتحتاج رمز جديد بالرسائل عند الدخول القادم.','Sign out? You will need a new SMS code next time.'))) return; rtStop(); _kwOn=false; OWNER_CMP=null; try{ if(window.KhWidget) await KhWidget.off(sb); }catch(e){} try{ await khPushOff(); }catch(e){} try{ if(sb) await sb.auth.signOut(); }catch(e){} loggedIn=false; ['khafet_admin_auth','khafet_admin_ok','kh_outbox','kh_pv_outbox'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); admWipeCache(); render(); }
 /* جولة الإصلاح 4 (البند 27): كاش المخزن في البوابتين (فيه أسعار الشراء) لا يبقى على الجهاز بعد الخروج الصريح أو الضمني */
 /* جولة الإصلاح 5: ومعه الحفظ المحلي وعلامات العرض لبوابتي الفنيين والمزوّد (siyanah_v1 وkhafet_*_seen) كما تمسحها البوابتان عند خروجهما */
 function admWipeCache(){ ['kh_inv_cache','kh_pinv_cache','siyanah_v1','khafet_cx_seen','khafet_seen_avail','khafet_tech_seen'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); try{ INV=[]; }catch(e){} }
@@ -3158,6 +3164,7 @@ function render(){
     ['settings','⚙️ الإعدادات', 0],
   ];
   const CARDS=[
+    ...(OWNER_CMP!=null?[['shakawa','📣',LX('شكاوى تنتظرك','Complaints waiting'), OWNER_CMP, LX('خصم أو رجعة أو رد لكل عميل','Discount, revisit or reply'), false]]:[]),
     ['orders','📥','الطلبات', cnt('new'), 'الجديدة · التقويم · التذكيرات', true],
     ['fin','💰',LX('المالية والفواتير','Finance & invoices'), ORDERS.filter(o=>o.status!=='cancelled'&&+o.amountDue>0).length, LX('مين دفع ومين عليه فاتورة · الدخل من الخدمات والأغراض · كل طلب بسطر','Who paid and who owes · income from services and parts · one line per order'), false],
     ['cancels','❌',LX('طلبات الإلغاء والتعديل','Cancellation and change requests'), crPending()+chPending(), LX('طلبات الفنيين والمزوّدين لإلغاء طلب · القبول يرجّع المبلغ للعميل','Technician and provider requests to cancel an order · approval refunds the customer'), false],
@@ -3171,7 +3178,7 @@ function render(){
     ['biz','📈',LX('أرقام المستثمر','Investor numbers'), 0, LX('كل الأرقام اللي يطلبها مشترٍ أو ممول · جاهزة للطباعة','Everything a buyer or investor asks for'), false],
     ['settings','⚙️',LX('الإعدادات','Settings'), 0, LX('العمولة، الإلغاء، الضمان، التغطية، المواعيد، الباقات، التواصل','Commission, cancellation, warranty, coverage, hours, plans, contact'), false],
   ];
-  const _ADMIC={orders:['inbox','#27B9B5'],fin:['chart','#0B7A55'],cancels:['cancel','#E45C86'],team:['team','#3796D3'],cust:['chat','#8E6BD8'],store:['box','#F0B21A'],prices:['grid','#EC8434'],notify:['megaphone','#D9534F'],joins:['doc','#27B9B5'],solutions:['home','#3EAD5E'],biz:['chart','#3796D3'],settings:['sliders','#7A6A5C']};
+  const _ADMIC={shakawa:['chat','#D9534F'],orders:['inbox','#27B9B5'],fin:['chart','#0B7A55'],cancels:['cancel','#E45C86'],team:['team','#3796D3'],cust:['chat','#8E6BD8'],store:['box','#F0B21A'],prices:['grid','#EC8434'],notify:['megaphone','#D9534F'],joins:['doc','#27B9B5'],solutions:['home','#3EAD5E'],biz:['chart','#3796D3'],settings:['sliders','#7A6A5C']};
   const homeCards=`<div class="hgrid">${CARDS.map(([k,ic,t,n,desc,exp])=>`
     <div class="hcard" onclick="setAdminSection('${k}')">
       <div class="hc-top"><span class="hc-ic" style="--c:${(_ADMIC[k]||[])[1]||'#8E8175'}">${pic((_ADMIC[k]||[])[0]||'grid',26)}</span>${n>0?`<span class="hc-badge">${ar(n)}</span>`:''}</div>
@@ -3359,7 +3366,7 @@ function audiencePanelHtml(){
   </div>`;
 }
 function adminHomeTap(){ try{ if(typeof loggedIn!=='undefined' && loggedIn){ if(typeof adminSection!=='undefined' && adminSection) setAdminSection(''); window.scrollTo(0,0); return; } }catch(e){} location.href='index.html#stay'; }
-function setAdminSection(s){ adminSection=s; window.scrollTo(0,0); render(); if(s==='orders'){ loadOrdSched(true); setTimeout(osCenter,60); } if(s==='fin'&&!FIN) loadFinance(); if(s==='notify') loadBroadcast(); if(s==='joins') loadJoinReqs().then(render); if(s==='cancels') loadCancelReqs().then(render); if(s==='team') loadCommission().then(render); if(s==='settings') loadSettings().then(render); if(s==='solutions') loadSolutionsAdmin().then(render); }
+function setAdminSection(s){ if(s==='shakawa'){ try{ sessionStorage.setItem('kh_home','admin.html'); }catch(e){} location.href='shakawa.html'; return; } adminSection=s; window.scrollTo(0,0); render(); if(s==='orders'){ loadOrdSched(true); setTimeout(osCenter,60); } if(s==='fin'&&!FIN) loadFinance(); if(s==='notify') loadBroadcast(); if(s==='joins') loadJoinReqs().then(render); if(s==='cancels') loadCancelReqs().then(render); if(s==='team') loadCommission().then(render); if(s==='settings') loadSettings().then(render); if(s==='solutions') loadSolutionsAdmin().then(render); }
 
 /* ═══════ 📨 طلبات الانضمام: من نموذج الانضمام مباشرة إلى جدول khafet_join_requests ═══════ */
 async function loadJoinReqs(){

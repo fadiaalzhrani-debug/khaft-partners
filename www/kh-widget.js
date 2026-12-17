@@ -1,0 +1,26 @@
+/* جسر ويدجت المالك وروابط الإشعارات (2026-12-17). يشتغل داخل تطبيق الآيفون فقط، وغيره ما يسوي شي.
+   الرمز يطلع من khafet_widget_token للمالك وحده وينحفظ في Keychain مشترك مع الويدجت */
+(function(){
+  var C=window.Capacitor, native=!!(C&&C.isNativePlatform&&C.isNativePlatform()), ios=native&&C.getPlatform&&C.getPlatform()==='ios';
+  var P=null, t=null, SB='https://zulogtqxbuqxmdmjpzqj.supabase.co', KEY='sb_publishable_ssggqTzT4GG4sreXV1LObQ_C3yiYhaG';
+  try{ if(ios&&C.registerPlugin) P=C.registerPlugin('KhafetWidget'); }catch(e){}
+  var page=location.pathname.split('/').pop()||'index.html';
+  function go(link){
+    link=String(link||''); if(!link) return;
+    if(link.indexOf('complaints')===0){ var ref=(link.split(':')[1]||'').replace(/[^a-z0-9]/gi,''); if(page==='shakawa.html'){ if(ref&&window.openRef) window.openRef(ref); else location.reload(); } else location.href='shakawa.html'+(ref?'#'+ref:''); }
+    else if(link==='today'&&page!=='admin.html') location.href='admin.html';
+  }
+  function take(){ if(P) P.take().then(function(r){ go(r&&r.link); }).catch(function(){}); }
+  if(P){ try{ P.addListener('link',take); }catch(e){} take(); }
+  // الضغط على الإشعار
+  if(native) try{ var PN=C.registerPlugin('PushNotifications'); PN.addListener('pushNotificationActionPerformed',function(e){ var d=(e&&e.notification&&e.notification.data)||{}; go(d.link); }); }catch(e){}
+  window.KhWidget={
+    owner:null,
+    init:function(sb){ var me=this;
+      sb.rpc('khafet_owner_count').then(function(r){ if(!r.error){ me.owner=r.data; if(r.data!=null&&typeof window.khOwnerReady==='function') window.khOwnerReady(r.data); } },function(){});
+      if(P) P.state().then(function(s){ if(!s||!s.supported) return; if(s.hasToken){ P.reload().catch(function(){}); return; }
+        sb.rpc('khafet_widget_token').then(function(r){ if(r&&r.data) P.save({token:r.data,url:SB,key:KEY}).catch(function(){}); },function(){}); }).catch(function(){}); },
+    off:function(sb){ this.owner=null; if(!P) return Promise.resolve(); return P.clear().then(function(r){ if(r&&r.token&&sb) return sb.rpc('khafet_widget_off',{p_token:r.token}); }).catch(function(){}); },
+    reload:function(){ if(!P) return; clearTimeout(t); t=setTimeout(function(){ P.reload().catch(function(){}); },1500); }
+  };
+})();

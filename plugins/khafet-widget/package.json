@@ -1,0 +1,10 @@
+{
+  "name": "khafet-widget",
+  "version": "1.0.0",
+  "description": "Owner home screen widget bridge (token in a shared keychain, links, reload).",
+  "main": "index.js",
+  "files": ["ios/", "KhafetWidget.podspec", "index.js"],
+  "license": "MIT",
+  "capacitor": { "ios": { "src": "ios" } },
+  "peerDependencies": { "@capacitor/core": "^6.0.0" }
+}

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://zulogtqxbuqxmdmjpzqj.supabase.co; media-src 'self' blob: https://zulogtqxbuqxmdmjpzqj.supabase.co; connect-src 'self' https://zulogtqxbuqxmdmjpzqj.supabase.co wss://zulogtqxbuqxmdmjpzqj.supabase.co; frame-src 'self' blob:; worker-src 'self' blob:" />
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>الشكاوى</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#fff;--fg:#09090b;--muted:#f4f4f5;--mfg:#63636c;--bd:#e4e4e7;--brand:#F5C518;--ink:#18181b;--red:#b91c1c;--redbg:#fef2f2;--green:#15803d;--greenbg:#ecfdf3;--amber:#92600a;--amberbg:#fefce8;
+--fh:"Cairo","Segoe UI",Tahoma,sans-serif;--fb:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--fb)}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.top{position:sticky;top:0;padding-top:env(safe-area-inset-top)!important;box-sizing:content-box;z-index:5;background:#fff;border-bottom:1px solid var(--bd);height:58px;display:flex;align-items:center;gap:10px;padding:0 18px}
+.mk{width:32px;height:32px;border-radius:9px;background:var(--brand);display:grid;place-items:center}.mk svg{width:19px}
+.top h1{font:800 19px/1 var(--fh);margin:0}
+.tabs{margin-inline-start:auto;display:flex;background:var(--muted);border-radius:10px;padding:3px}
+.tabs button{height:34px;padding:0 14px;border-radius:8px;font-weight:600;font-size:14px;color:var(--mfg)}
+.tabs button.on{background:#fff;color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+main{max-width:1180px;margin:0 auto;padding:20px 18px 60px}
+.sum{display:flex;gap:34px;margin-bottom:16px}.sum div{display:flex;align-items:baseline;gap:8px;color:var(--mfg)}
+.sum b{font:800 30px/1 var(--fh);color:var(--fg);font-variant-numeric:tabular-nums}
+.head,.r{display:grid;grid-template-columns:minmax(160px,1fr) minmax(240px,2.3fr) 140px 300px;gap:18px;align-items:center}
+.head{padding:0 16px 8px;color:var(--mfg);font-size:13.5px;font-weight:600}
+.list{border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.item+.item{border-top:1px solid var(--bd)}
+.r{padding:14px 16px}
+.who b{display:block;font:700 16px/1.35 var(--fh)}.who span{display:flex;gap:10px;color:var(--mfg);font-size:13.5px;font-variant-numeric:tabular-nums}
+.who a{color:inherit;direction:ltr;text-decoration:none}
+.say{font-size:15.5px;line-height:1.55;text-wrap:pretty}
+.amt{font:800 21px/1.1 var(--fh);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.amt .w{color:var(--green)}.amt svg{width:17px;color:var(--mfg)}.amt.z{font:600 14.5px var(--fb);color:var(--green)}.amt.q{font:600 14.5px var(--fb);color:var(--mfg)}
+.act{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:7px}
+.b{height:42px;border-radius:10px;border:1px solid var(--bd);font-weight:600;font-size:14px;background:#fff;white-space:nowrap}
+.b:hover{background:var(--muted)}.b.pri{background:var(--ink);border-color:var(--ink);color:#fff}.b.pri:hover{background:#333338}
+.b.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.pan{background:#fafafa;border-top:1px solid var(--bd);padding:16px;display:grid;gap:12px}
+.give{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.give input{width:104px;height:46px;border:1px solid #c9c9cf;border-radius:10px;text-align:center;font:800 21px var(--fh);background:#fff}
+.give .old{font:700 19px var(--fh);color:var(--mfg);text-decoration:line-through}
+.give .b{padding:0 18px;height:46px}
+.chat{background:#efeae2;border-radius:12px;padding:14px;display:grid;gap:8px;max-height:270px;overflow:auto}
+.m{max-width:78%;padding:8px 12px;border-radius:12px;font-size:14.5px;line-height:1.55;white-space:pre-line}
+.m.in{background:#fff;justify-self:start;border-start-start-radius:3px}.m.out{background:#d9fdd3;justify-self:end;border-start-end-radius:3px}
+.m time{display:block;font-size:12px;color:#5d6a70;margin-top:2px}
+.send{display:flex;gap:8px;align-items:flex-end}.send textarea{flex:1;min-height:74px;border:1px solid #c9c9cf;border-radius:10px;padding:10px 12px;resize:vertical;background:#fff;line-height:1.55}
+.send .b{height:46px;padding:0 20px}
+.empty{padding:44px;text-align:center;color:var(--mfg)}
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;display:flex;gap:16px;align-items:center;font-weight:600}
+.toast button{color:var(--brand);font-weight:700}[hidden]{display:none!important}
+@media(max-width:900px){
+ .head{display:none}main{padding:14px 12px 60px}.top{padding:0 12px}.tabs button{padding:0 11px}
+ .sum{gap:24px;padding:0 4px}.sum b{font-size:26px}
+ .list{border:0;display:grid;gap:11px;overflow:visible}.item,.item+.item{border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+ .r{grid-template-columns:1fr auto;gap:9px 12px;padding:14px}
+ .say,.act{grid-column:1/-1}.amt{grid-column:2;grid-row:1;align-self:start;padding-top:3px}
+ .act{margin-top:3px}.b{height:44px}.m{max-width:88%}.send{flex-direction:column;align-items:stretch}
+}
+.bk{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;margin-inline-start:-8px}.bk svg{width:22px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}.slots .b{padding:0 14px}.b:disabled{opacity:.5;cursor:default}
+.note{color:var(--mfg);font-size:14.5px}.m a{color:#1d4ed8}
+</style>
+</head>
+<body>
+<header class="top"><button class="bk" id="back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button><h1>الشكاوى</h1>
+<div class="tabs"><button class="on" data-t="open">تنتظرك <span id="n1"></span></button><button data-t="done">عرفتها</button></div></header>
+<main><div class="sum" id="sum"></div><div class="head"><span>العميل</span><span>شكواه</span><span>عليه</span><span></span></div><div class="list" id="list"><div class="empty">لحظة…</div></div></main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="vendor/supabase.min.js"></script>
+<script src="kh-widget.js"></script>
+<script>
+/* صفحة شكاوى المالك (2026-12-17): القائمة من khafet_owner_inbox، وهي نفسها عدّاد الويدجت. لا بيانات عملاء في هذا الملف، المستودع عام */
+const SUPABASE_URL='https://zulogtqxbuqxmdmjpzqj.supabase.co';
+const SUPABASE_ANON='sb_publishable_ssggqTzT4GG4sreXV1LObQ_C3yiYhaG';
+const DEMO=/[?&]demo=1/.test(location.search)&&/^(localhost|127[.]0[.]0[.]1)$/.test(location.hostname);
+/* ── مخزن الجلسة (مثل اللوحة القديمة: Preferences وKeychain داخل التطبيق، localStorage على الويب) ── */
+const _khPrefs=(()=>{ try{ const C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()){ return (typeof C.registerPlugin==='function'?C.registerPlugin('Preferences'):null)||(C.Plugins&&C.Plugins.Preferences)||null; } }catch(e){} return null; })();
+const _khSec=(()=>{ try{ const C=window.Capacitor; if(C&&C.isNativePlatform&&C.isNativePlatform()){ return (typeof C.registerPlugin==='function'?C.registerPlugin('SecureStoragePlugin'):null)||(C.Plugins&&C.Plugins.SecureStoragePlugin)||null; } }catch(e){} return null; })();
+const KH_SECURE=new Set(['sb-zulogtqxbuqxmdmjpzqj-auth-token','khafet_remember','khafet_staff_ok','khafet_admin_ok','khafet_provider_phone','khafet_worker_auth','khafet_techlang','khafet_uilang','khafet_lang']);
+let _khFreshP=null;
+async function _secGet(k){ if(!_khSec||!KH_SECURE.has(k)) return null; try{ await _khFreshP; }catch(e){} try{ const r=await _khSec.get({key:k}); return (r&&r.value!=null)?String(r.value):null; }catch(e){ return null; } }
+function _secSet(k,v){ if(!_khSec||!KH_SECURE.has(k)) return; try{ _khSec.set({key:k,value:String(v)}).catch(()=>{}); }catch(e){} }
+function _secRm(k){ if(!_khSec||!KH_SECURE.has(k)) return; try{ _khSec.remove({key:k}).catch(()=>{}); }catch(e){} }
+const KH_MIRROR=new Set(['khafet_remember','khafet_staff_ok','khafet_admin_ok','khafet_provider_phone','khafet_lang','khafet_uilang','khafet_worker_auth']);
+const _khPlain=k=>!KH_SECURE.has(k);
+const KH_STORE={
+  async getItem(k){ let v=null; try{ v=localStorage.getItem(k); }catch(e){} if(v!=null) return v; try{ if(_khPrefs&&_khPlain(k)){ const r=await _khPrefs.get({key:k}); if(r&&r.value!=null){ try{ localStorage.setItem(k,r.value); }catch(e){} return r.value; } } }catch(e){} { const sv=await _secGet(k); if(sv!=null){ try{ localStorage.setItem(k,sv); }catch(e){} return sv; } } return null; },
+  async setItem(k,v){ try{ localStorage.setItem(k,v); }catch(e){} try{ if(_khPrefs&&_khPlain(k)) await _khPrefs.set({key:k,value:String(v)}); }catch(e){} _secSet(k,v); },
+  async removeItem(k){ try{ localStorage.removeItem(k); }catch(e){} try{ if(_khPrefs) await _khPrefs.remove({key:k}); }catch(e){} _secRm(k); }
+};
+async function khFreshInstall(){ try{ if(!_khPrefs||!_khSec) return; const r=await _khPrefs.get({key:'kh_installed'}); if(r&&r.value) return; for(const k of KH_SECURE){ try{ await _khSec.remove({key:k}); }catch(e){} } try{ localStorage.clear(); }catch(e){} await _khPrefs.set({key:'kh_installed',value:'1'}); }catch(e){} }
+_khFreshP=khFreshInstall();
+const KH_APP_BUILD=143;
+const KH_AUTH_OPTS={ auth:{ storage:KH_STORE, persistSession:true, autoRefreshToken:true, detectSessionInUrl:false }, global:{ headers:{ 'X-Client-Info':'khafet-admin/'+KH_APP_BUILD } } };
+try{ const _set=Storage.prototype.setItem, _rm=Storage.prototype.removeItem;
+  Storage.prototype.setItem=function(k,v){ _set.call(this,k,v); try{ if(this===localStorage&&_khPrefs&&KH_MIRROR.has(k)) _khPrefs.set({key:k,value:String(v)}).catch(()=>{}); if(this===localStorage) _secSet(k,v); }catch(e){} };
+  Storage.prototype.removeItem=function(k){ _rm.call(this,k); try{ if(this===localStorage&&_khPrefs&&KH_MIRROR.has(k)) _khPrefs.remove({key:k}).catch(()=>{}); if(this===localStorage) _secRm(k); }catch(e){} };
+}catch(e){}
+async function khRestore(){ try{ await _khFreshP; }catch(e){} if(!_khPrefs&&!_khSec) return; for(const k of KH_MIRROR){ try{ if(localStorage.getItem(k)!=null) continue; let v=null; try{ if(_khPrefs){ const r=await _khPrefs.get({key:k}); if(r&&r.value!=null) v=r.value; } }catch(e){} if(v==null) v=await _secGet(k); if(v!=null) localStorage.setItem(k,v); }catch(e){} } }
+
+
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sb=null,A=[],tab='open',open=null,CHAT={},SLOTS={},TRI={},busy=false;
+const AR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
+const num=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const TZ='Asia/Riyadh',dISO=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(d);
+const dayName=iso=>{const t=dISO(new Date()),m=dISO(new Date(Date.now()+864e5)),y=dISO(new Date(Date.now()-864e5));return iso===t?'اليوم':iso===m?'بكرة':iso===y?'أمس':new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'}).format(new Date(iso+'T12:00:00Z'))};
+const tm=x=>{const h=Math.floor(x/60),m=x%60;return ((h+11)%12+1)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' ص':' م')};
+const when=ts=>{const d=new Date(ts),p=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(d).split(':');return dayName(dISO(d))+' '+tm(+p[0]*60+ +p[1])};
+const N=x=>x.note||{},T=x=>TRI[x.k]||{};
+const say=x=>N(x).short||T(x).summary||String(x.body||'').replace(/\s+/g,' ').slice(0,170);
+const want=x=>{const w=N(x).want!=null?+N(x).want:+((String(x.body||'').match(/إلى\s*(\d{2,5})/)||[])[1]||0);return w>0&&x.due!=null&&w<+x.due?w:null};
+const give=x=>x.note?(N(x).give==='disc'&&!(+x.due>0)?'':N(x).give):!x.order_no?'':(x.kind==='quality'||x.kind==='late')?'tech':+x.due>0?'disc':'';
+const draft=x=>N(x).draft||T(x).reply||'';
+const nm=x=>x.name||'عميل بدون اسم';
+const amt=x=>x.due==null?'<div class="amt q">ما عليه</div>':+x.due===0?`<div class="amt z">${+x.paid>0?'دافع':'ما عليه'}</div>`:`<div class="amt"><span>${num(x.due)}</span>${want(x)?AR+`<span class="w">${num(want(x))}</span>`:''}</div>`;
+async function rpc(f,a){ if(DEMO) return demo(f,a); const r=await sb.rpc(f,a||{}); if(r.error) throw r.error; return r.data; }
+async function fn(p,b){ if(DEMO) return {ok:true}; const {data:{session}}=await sb.auth.getSession(); const r=await fetch(SUPABASE_URL+'/functions/v1/wa-bot/'+p,{method:'POST',headers:{apikey:SUPABASE_ANON,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(b)}); return await r.json().catch(()=>({ok:false})); }
+const waUrl=(x,t)=>'https://wa.me/966'+String(x.phone||'').replace(/\D/g,'').slice(-9)+(t?'?text='+encodeURIComponent(t):'');
+function panel(x,k){
+ if(k==='give'&&give(x)==='disc')return `<div class="pan"><div class="give"><span class="old">${num(x.due)}</span><span style="width:20px;display:inline-flex">${AR}</span><input inputmode="decimal" aria-label="المبلغ الجديد" id="amt" value="${want(x)||''}"><button class="b pri" data-ok="disc">اعتمد وأرسل الفاتورة</button></div></div>`;
+ if(k==='give'){const s=SLOTS[x.k];return `<div class="pan">${!s?'<span class="note">لحظة…</span>':!s.length?'<span class="note">ما فيه مواعيد فاضية</span>':`<div class="slots">${s.map(([d,m])=>`<button class="b" data-slot="${d}|${m}">${dayName(d).split(' ')[0].replace('،','')} ${tm(m)}</button>`).join('')}</div><div class="give"><button class="b pri" data-ok="tech" disabled>ثبّت الموعد</button></div>`}</div>`;}
+ const c=CHAT[x.k],can=x.open||x.cid;
+ return `<div class="pan">${!c?'<span class="note">لحظة…</span>':c.length?`<div class="chat">${c.map(m=>(m.in?`<div class="m in">${esc(m.in)}<time>${when(m.at)}</time></div>`:'')+(m.out&&m.out.replace(/[\u200e\u200f]/g,'').trim()?`<div class="m out">${esc(m.out)}<time>${when(m.at)}</time></div>`:'')).join('')}</div>`:`<div class="chat"><div class="m in">${esc(x.body)}<time>${when(x.at)}</time></div></div>`}<div class="send"><textarea aria-label="ردك" id="rep">${esc(x._d!=null?x._d:draft(x))}</textarea><button class="b pri" data-ok="${can?'reply':'wa'}">${can?'أرسل':'افتح واتساب'}</button></div></div>`;
+}
+function draw(){
+ const W=A.filter(x=>!x.seen),L=tab==='open'?W:A.filter(x=>x.seen);
+ $('#n1').textContent=W.length;
+ $('#sum').innerHTML=`<div><b>${W.length}</b>تنتظرك</div><div><b>${num(W.reduce((s,x)=>s+(+x.due||0),0))}</b>ريال عليهم</div>`;
+ $('#list').innerHTML=L.map(x=>{const k=open&&open.k===x.k?open.p:'',g=give(x);return `<div class="item" data-k="${esc(x.k)}"><div class="r">
+ <div class="who"><b>${esc(nm(x))}</b><span>${x.order_no?`<i style="font-style:normal">${x.order_no}</i>`:''}${x.phone?`<a href="tel:${esc(x.phone)}">${esc(x.phone)}</a>`:''}</span></div>
+ <div class="say">${esc(say(x))}</div>${amt(x)}
+ <div class="act">${tab==='open'?`${g?`<button class="b ${k==='give'?'on':''}" data-a="give">${g==='disc'?'أعطيه خصم':'أرجّع الفني'}</button>`:''}<button class="b pri" ${g?'':'style="grid-column:span 2"'} data-a="reply">أرد عليه</button><button class="b" data-a="known">عرفت</button>`:'<button class="b" data-a="back">رجّعها</button>'}</div></div>${k?panel(x,k):''}</div>`}).join('')||'<div class="empty">ما فيه شكاوى تنتظرك</div>';
+ const c=document.querySelector('.chat');if(c)c.scrollTop=c.scrollHeight;
+}
+let tmr;function toast(t,undo){clearTimeout(tmr);const e=$('#toast');e.innerHTML=`<span>${esc(t)}</span>${undo?'<button>تراجع</button>':''}`;e.hidden=false;if(undo)e.querySelector('button').onclick=()=>{e.hidden=true;undo()};tmr=setTimeout(()=>e.hidden=true,6000)}
+const ERR={KHAFET_DUE_CHANGED:'المبلغ تغيّر، حدّثت القائمة',KHAFET_BAD_AMOUNT:'اكتب مبلغ أقل من اللي عليه',KHAFET_BAD_TIME:'الموعد انحجز، اختر غيره',KHAFET_REVISIT_OPEN:'له رجعة مفتوحة من قبل',KHAFET_NO_ORDER:'ما لقيت الطلب'};
+const errTxt=e=>{const m=String((e&&e.message)||e);for(const k in ERR)if(m.includes(k))return ERR[k];return 'ما تم، جرّب مرة ثانية'};
+async function seen(x,on,why){await rpc('khafet_owner_inbox_seen',{p_k:x.k,p_on:on,p_why:why||'known'});x.seen=on;if(window.KhWidget)KhWidget.reload()}
+async function openPanel(x,p){
+ open={k:x.k,p};draw();
+ try{
+  if(p==='give'&&give(x)==='tech'&&!SLOTS[x.k]){const s=await rpc('khafet_owner_revisit_slots',{p_order_no:x.order_no});SLOTS[x.k]=((s&&s.days)||[]).flatMap(d=>d.s.map(m=>[d.d,m])).slice(0,12)}
+  if(p==='reply'&&!CHAT[x.k]){const ph=String(x.phone||'').replace(/\D/g,'').slice(-9);CHAT[x.k]=ph?await rpc('khafet_owner_inbox_chat',{p_phone9:ph}):[]}
+ }catch(e){if(p==='give')SLOTS[x.k]=[];else CHAT[x.k]=[];toast(errTxt(e))}
+ if(open&&open.k===x.k&&open.p===p){const r=$('#rep');if(r)x._d=r.value;draw()}
+}
+async function act(x,k,btn){
+ if(busy)return;busy=true;btn.disabled=true;
+ try{
+  if(k==='disc'){
+   const v=parseFloat(String($('#amt').value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g,''));
+   if(!(v>=0)||v>=+x.due){toast(ERR.KHAFET_BAD_AMOUNT);return}
+   const r=await rpc('khafet_owner_set_due',{p_order_no:x.order_no,p_new:v,p_expect:+x.due});x.due=r.due;
+   if(v>0){open=null;await seen(x,true,'discount');toast('صار المطلوب '+num(v)+' والفاتورة راحت له')}
+   else{if(x.note)x.note.draft='';x._d='نعتذر منك، شلنا المبلغ كامل وما عليك شي.';toast('ما عاد عليه شي، بلّغه');if(window.KhWidget)KhWidget.reload();busy=false;await openPanel(x,'reply');return}
+  }
+  if(k==='tech'){
+   const s=btn.closest('.pan').querySelector('[data-slot].on');if(!s)return;const [d,m]=s.dataset.slot.split('|');
+   await rpc('khafet_owner_revisit',{p_order_no:x.order_no,p_date:d,p_start:+m});delete SLOTS[x.k];
+   const t='نعتذر منك، الفني يرجع لك '+dayName(d)+' الساعة '+tm(+m)+' بدون رسوم.';
+   const r=x.open?await fn('admin-say',{phone:x.phone,text:t,reply_to:'rv'+d+m}).catch(()=>({})):{};
+   if(r.ok){open=null;await seen(x,true,'revisit');toast('انحفظ الموعد ووصلت الرسالة للعميل')}
+   else{x._d=t;x.open=false;toast('انحفظ الموعد، وباقي تبلّغ العميل');busy=false;await openPanel(x,'reply');return}
+  }
+  if(k==='reply'){
+   const t=$('#rep').value.trim();x._d=t;if(!t)return;
+   let r=x.open?await fn('admin-say',{phone:x.phone,text:t,reply_to:x.at}):{ok:false,reason:'closed'};
+   if(!r.ok&&r.reason==='closed'&&x.cid){if(!DEMO){const u=await sb.from('khafet_complaints').update({reply:t,status:'progress'}).eq('id',x.cid).select('id');if(u.error)throw u.error}r=await fn('complaint-reply',{id:x.cid})}
+   if(r.ok){open=null;await seen(x,true,'reply');toast('وصل ردك للعميل')}
+   else{x.open=false;x.cid=null;toast('المحادثة مقفلة، كمّل من واتساب');draw();return}
+  }
+  if(k==='wa'){x._d=$('#rep').value.trim();window.open(waUrl(x,x._d),'_blank');return}
+  draw();
+ }catch(e){toast(errTxt(e));if(/DUE_CHANGED/.test(String(e.message)))load()}
+ finally{busy=false;btn.disabled=false}
+}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;
+ if(t.id==='back'){let h='';try{h=sessionStorage.getItem('kh_home')||''}catch(e){}location.href=/^[a-z-]+[.]html$/.test(h)&&h!=='shakawa.html'?h:(window.Capacitor?'admin.html':'lawha.html');return}
+ if(t.dataset.t){tab=t.dataset.t;open=null;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b===t));return draw()}
+ const it=t.closest('.item'),x=it&&A.find(y=>y.k===it.dataset.k);if(!x)return;
+ if(t.dataset.slot){const p=t.closest('.pan');p.querySelectorAll('[data-slot]').forEach(b=>b.classList.toggle('on',b===t));p.querySelector('[data-ok]').disabled=false;return}
+ if(t.dataset.ok)return act(x,t.dataset.ok,t);
+ const a=t.dataset.a;
+ if(a==='known'||a==='back'){const on=a==='known';open=null;try{await seen(x,on);draw();if(on)toast('انشالت من القائمة',async()=>{await seen(x,false);draw()})}catch(e){toast(errTxt(e))}return}
+ if(a){if(open&&open.k===x.k&&open.p===a){open=null;return draw()}return openPanel(x,a)}
+});
+// الشكوى الجديدة بلا ملخص: يلخصها المساعد مرة وحدة ويحفظها الخادم (khafet_msg_triage)
+async function brief(){ for(const x of A.filter(y=>!y.seen&&!y.note&&!TRI[y.k]).slice(0,6)){ const r=await fn('triage',{key:'inbox:'+x.k+':'+x.at,phone:x.phone,text:x.body,kind:'cmp',name:x.name||'',order_no:x.order_no}).catch(()=>null); if(r&&r.ok&&r.summary){TRI[x.k]=r;const i=document.querySelector('.item[data-k="'+x.k+'"] .say');if(i)i.textContent=say(x)} } }
+// من الويدجت أو الإشعار: #5201 رقم الشكوى، #last الأحدث
+window.openRef=function(ref){ref=String(ref||'').replace('#','');if(!ref)return;const x=ref==='last'?A.find(y=>!y.seen):A.find(y=>String(y.ticket)===ref);if(!x)return;tab=x.seen?'done':'open';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));if(!x.seen)openPanel(x,'reply');else draw();const el=document.querySelector('.item[data-k="'+x.k+'"]');if(el)el.scrollIntoView({block:'center'})};
+async function load(){ const d=await rpc('khafet_owner_inbox'); A=(d||[]).map(x=>Object.assign(x,{_d:(A.find(y=>y.k===x.k)||{})._d})); draw(); brief(); }
+async function boot(){
+ if(!DEMO){ try{ await khRestore(); }catch(e){} sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON,KH_AUTH_OPTS); const {data:{session}}=await sb.auth.getSession(); if(!session){ location.replace(window.Capacitor?'admin.html':'lawha.html'); return; } }
+ try{ await load(); if(location.hash.length>1) openRef(location.hash); if(window.KhWidget&&sb) KhWidget.init(sb); }
+ catch(e){ if(/OWNER_ONLY/.test(String(e.message))){ location.replace('admin.html'); return; } $('#list').innerHTML='<div class="empty">ما وصلنا للخادم<br><br><button class="b pri" style="padding:0 22px" onclick="location.reload()">حدّث</button></div>'; }
+}
+window.addEventListener('hashchange',()=>{if(location.hash.length>1&&A.length)openRef(location.hash)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!open&&!busy&&(sb||DEMO))load().catch(()=>{})});
+/* معاينة محلية ببيانات وهمية */
+function demo(f){ const now=Date.now(),at=h=>new Date(now-h*36e5).toISOString();
+ if(f==='khafet_owner_inbox')return [
+ {k:'1',phone:'0500000001',at:at(3),kind:'price',name:'خالد',order_no:10001,due:190,paid:0,body:'يطلب تخفيض الفاتورة من 190 إلى 150 ريال لأنها أعمال في زيارة وحدة.',open:true,seen:false},
+ {k:'2',phone:'0500000002',at:at(20),kind:'quality',name:'سارة',order_no:10002,due:0,paid:87,body:'السلك مكشوف ويحتاج غطاء بلاستيك.',open:false,cid:'x',ticket:7,seen:false},
+ {k:'3',phone:'0500000003',at:at(30),kind:'app',name:null,order_no:null,due:null,body:'يسأل ليش الدفع قبل التركيب.',open:true,seen:false},
+ {k:'4',phone:'0500000004',at:at(90),kind:'price',name:'فهد',order_no:10004,due:0,paid:120,body:'السعر مرتفع.',open:false,seen:true}];
+ if(f==='khafet_owner_inbox_chat')return [{at:at(4),in:'السعر غالي',out:'وصلت رسالتك للإدارة'},{at:at(3),in:'أبيها 150'}];
+ if(f==='khafet_owner_revisit_slots')return {days:[{d:dISO(new Date()),s:[1080,1200]},{d:dISO(new Date(now+2*864e5)),s:[480,600,720]}]};
+ if(f==='khafet_owner_set_due')return {ok:true,due:arguments[1].p_new}; return 1; }
+boot();
+</script></body></html>

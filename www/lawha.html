@@ -287,6 +287,7 @@ input.in{width:100%;height:40px;padding:0 12px;border:1px solid var(--input);bor
 <div id="overlay"></div>
 <div id="toast" class="toast" role="status"></div>
 <script src="vendor/supabase.min.js" defer></script>
+<script src="kh-widget.js"></script>
 <script>
 /* ════════════════════════════════════════════════════════════════════════
    لوحة إدارة خافت الجديدة (2026-11-13، طلب فادية «تحوّلها لوضع shadcn بقوائم حقيقية»)
@@ -504,6 +505,7 @@ function render(){
   setTimeout(queueTriage,0);
   renderOverlay();
 }
+let OWNER_CMP=null; window.khOwnerReady=n=>{ OWNER_CMP=n; if(!NAV.find(x=>x.k==='shakawa')) NAV.splice(4,0,{k:'shakawa', ic:'chat', l:['شكاوى تنتظرك','Complaints waiting'], badge:()=>OWNER_CMP||0}); renderNav(); };   // المالك فقط
 const NAV=[
   {k:'home', ic:'home', l:['الرئيسية','Home']},
   {k:'orders', ic:'orders', l:['الطلبات','Orders'], badge:()=>kpis().news},
@@ -524,7 +526,7 @@ function renderNav(){
   const B=[NAV[0],NAV[1],NAV[2],NAV[3],{k:'more',ic:'grid',l:['المزيد','More']}];
   bot.innerHTML=B.map(n=>{ const b=n.badge?n.badge():0; return '<button class="'+(VIEW===n.k?'on':'')+'" onclick="'+(n.k==='more'?'goMore()':'nav(\''+n.k+'\')')+'">'+pic(n.ic,20)+'<span>'+LX(n.l[0],n.l[1])+'</span>'+(b?'<span class="bd">'+b+'</span>':'')+'</button>'; }).join('');
 }
-function nav(k){ const n=NAV.find(x=>x.k===k); if(n&&n.legacy){ legacy(n.legacy); return; } VIEW=k; FILTER=''; OPEN=null; if(k==='orders') ORD_DAY=todayISO(); window.scrollTo(0,0); render(); if(k==='orders') setTimeout(centerDay,50); if(k==='bc') bcList(); if(k==='cal') calLoad(); }
+function nav(k){ if(k==='shakawa'){ try{ sessionStorage.setItem('kh_home','lawha.html'); }catch(e){} location.href='shakawa.html'; return; } const n=NAV.find(x=>x.k===k); if(n&&n.legacy){ legacy(n.legacy); return; } VIEW=k; FILTER=''; OPEN=null; if(k==='orders') ORD_DAY=todayISO(); window.scrollTo(0,0); render(); if(k==='orders') setTimeout(centerDay,50); if(k==='bc') bcList(); if(k==='cal') calLoad(); }
 
 /* ── الرسالة الجماعية (2026-11-13): تكتب النص، تشوف العدد، «جهّز» ينشئ قالبًا عند واتساب، وبعد اعتماده «أرسل للكل» ── */
 let BC={text:'', prev:null, cur:null, busy:false, rows:[], prog:null, pollT:null, prevT:null, ex:{}, btn:'', q:'', drip:true, perDay:20};
@@ -1047,7 +1049,7 @@ async function verifyOtp(){
   }catch(e){ lgFail(e&&e.message==='no-admin'?LX('هذا الرقم ليس له صلاحية إدارة','This number has no admin access'):e&&e.message==='net'?LX('تعذّر الاتصال بالخادم','Could not reach the server'):LX('الرمز غير صحيح','Wrong code')); }
 }
 function admNetErr(e){ return /fetch|network|load failed|timed? ?out|offline|ECONN/i.test(String((e&&(e.message||e.name))||e||'')); }
-async function logout(){ if(!confirm(LX('تسجيل الخروج؟ يحتاج رمز جديد عند الدخول القادم.','Sign out? You will need a new code next time.'))) return; rtStop(); try{ await khPushOff(); }catch(e){} try{ if(sb) await sb.auth.signOut(); }catch(e){} loggedIn=false; ['khafet_admin_ok','kh_inv_cache','kh_pinv_cache'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); MENU=false; render(); }
+async function logout(){ if(!confirm(LX('تسجيل الخروج؟ يحتاج رمز جديد عند الدخول القادم.','Sign out? You will need a new code next time.'))) return; rtStop(); try{ if(window.KhWidget) await KhWidget.off(sb); }catch(e){} try{ await khPushOff(); }catch(e){} try{ if(sb) await sb.auth.signOut(); }catch(e){} loggedIn=false; ['khafet_admin_ok','kh_inv_cache','kh_pinv_cache'].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); MENU=false; render(); }
 /* إشعارات الجوال داخل التطبيق (نفس اللوحة القديمة) */
 function inApp(){ return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); }
 function getPushPlugin(){ const C=window.Capacitor; if(!C) return null; try{ if(typeof C.registerPlugin==='function') return C.registerPlugin('PushNotifications'); }catch(e){} return (C.Plugins && C.Plugins.PushNotifications) || null; }
@@ -1067,7 +1069,7 @@ async function initPush(){
 }
 /* ── الوقت الحقيقي والتحديث الدوري ── */
 let _ch=null, _liveT=null, _pollT=null;
-function subscribe(){ if(DEMO||!cloudReady||!sb) return; rtStop(); try{ _ch=sb.channel('khafet_admin2_'+Date.now()); _ch.on('postgres_changes',{event:'*',schema:'public',table:'khafet_orders'},p=>{ try{ if(window.orderAlert) window.orderAlert(p); }catch(e){} clearTimeout(_liveT); _liveT=setTimeout(()=>{ loadCore(); FINAT=0; },500); }).subscribe(); }catch(e){}
+function subscribe(){ if(DEMO||!cloudReady||!sb) return; try{ window.KhWidget&&KhWidget.init(sb); }catch(e){} rtStop(); try{ _ch=sb.channel('khafet_admin2_'+Date.now()); _ch.on('postgres_changes',{event:'*',schema:'public',table:'khafet_orders'},p=>{ try{ if(window.orderAlert) window.orderAlert(p); }catch(e){} try{ window.KhWidget&&KhWidget.reload(); }catch(e){} clearTimeout(_liveT); _liveT=setTimeout(()=>{ loadCore(); FINAT=0; },500); }).subscribe(); }catch(e){}
   clearInterval(_pollT); _pollT=setInterval(()=>{ if(document.visibilityState==='visible'){ loadCore(); } },60000); }
 function rtStop(){ try{ if(_ch&&sb) sb.removeChannel(_ch); }catch(e){} _ch=null; clearInterval(_pollT); }
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&loggedIn&&cloudReady){ loadCore(); } });
